@@ -1,4 +1,4 @@
-import { DATABASE_VERSION, ENTRIES_TABLE } from '@/src/constants/database';
+import { ENTRIES_TABLE, SETTINGS_TABLE } from '@/src/constants/database';
 import type { SQLiteExecutor } from './types';
 
 interface PragmaUserVersionRow {
@@ -23,6 +23,13 @@ const CREATE_ENTRIES_SCHEMA_SQL = `
     ON ${ENTRIES_TABLE} (date, type);
 `;
 
+const CREATE_SETTINGS_SCHEMA_SQL = `
+  CREATE TABLE IF NOT EXISTS ${SETTINGS_TABLE} (
+    key TEXT PRIMARY KEY NOT NULL,
+    value TEXT NOT NULL
+  );
+`;
+
 /**
  * Applies versioned schema migrations safely on startup.
  */
@@ -32,6 +39,11 @@ export async function runMigrations(db: SQLiteExecutor): Promise<void> {
 
   if (currentVersion < 1) {
     await db.execAsync(CREATE_ENTRIES_SCHEMA_SQL);
-    await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION};`);
+    await db.execAsync('PRAGMA user_version = 1;');
+  }
+
+  if (currentVersion < 2) {
+    await db.execAsync(CREATE_SETTINGS_SCHEMA_SQL);
+    await db.execAsync('PRAGMA user_version = 2;');
   }
 }

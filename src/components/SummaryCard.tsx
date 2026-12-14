@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
 import { colors, radius, spacing, typography } from '@/src/theme';
 import { formatCurrency } from '@/src/utils/currency';
 
@@ -11,6 +12,7 @@ interface SummaryCardProps {
   amount: number;
   variant: SummaryVariant;
   iconName: keyof typeof Ionicons.glyphMap;
+  currency?: CurrencyConfig;
 }
 
 const VARIANT_CONFIG: Record<
@@ -34,9 +36,15 @@ const VARIANT_CONFIG: Record<
   },
 };
 
-export function SummaryCard({ label, amount, variant, iconName }: SummaryCardProps) {
+export function SummaryCard({
+  label,
+  amount,
+  variant,
+  iconName,
+  currency = DEFAULT_CURRENCY,
+}: SummaryCardProps) {
   const palette = VARIANT_CONFIG[variant];
-  const formatted = formatCurrency(amount);
+  const formatted = formatCurrency(amount, currency);
 
   return (
     <View style={styles.card} accessible accessibilityLabel={`${label}: ${formatted}`}>

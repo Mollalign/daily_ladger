@@ -21,7 +21,7 @@ Daily Ledger is a modern, offline-first React Native (Expo + TypeScript) bookkee
   - Sorted newest date first, then newest inserted record first (`ORDER BY date DESC, id DESC`).
   - Long-press (or tap the delete icon) to open a confirmation dialog before deleting and recalculating all summaries.
 - **Centralized Currency & Safe Local Dates**:
-  - Currency formatting configured in a single place (`src/constants/currency.ts`).
+  - Supports **ETB** (Ethiopian Birr, default), **USD** (`$`), **EUR** (`€`), and **GBP** (`£`), selectable in Settings and persisted locally in SQLite.
   - Dates are stored in local `YYYY-MM-DD` format without UTC conversion shifts.
 
 ---
@@ -94,6 +94,11 @@ CREATE INDEX IF NOT EXISTS idx_entries_date_id
 
 CREATE INDEX IF NOT EXISTS idx_entries_date_type
   ON entries (date, type);
+
+CREATE TABLE IF NOT EXISTS app_settings (
+  key TEXT PRIMARY KEY NOT NULL,
+  value TEXT NOT NULL
+);
 ```
 
 ---
@@ -102,10 +107,15 @@ CREATE INDEX IF NOT EXISTS idx_entries_date_type
 
 ```text
 app/
-  _layout.tsx                 # Root Expo Router layout (SafeAreaProvider, StatusBar, Stack)
-  index.tsx                   # Entry route rendering HomeScreen
+  _layout.tsx                 # Root Stack layout (SafeAreaProvider, StatusBar, LedgerProvider)
   +not-found.tsx              # Fallback route
   +html.tsx                   # Static web document shell
+  (tabs)/
+    _layout.tsx               # Safe-area-aware Bottom Tab Navigator (Home, Transactions, Reports, Settings)
+    index.tsx                 # Home tab route
+    transactions.tsx          # Transactions tab route
+    reports.tsx               # Reports tab route
+    settings.tsx              # Settings tab route
 
 src/
   constants/
@@ -114,10 +124,14 @@ src/
   types/
     ledger.ts                 # Domain & validation TypeScript interfaces
   theme/
-    colors.ts                 # Accessible palette tokens
-    spacing.ts                # Spacing, border radius, and touch target constants
+    colors.ts                 # Accessible semantic palette tokens
+    spacing.ts                # Spacing and touch target constants
+    radius.ts                 # Border radius tokens
+    shadows.ts                # Cross-platform card and tab bar shadows
     typography.ts             # Type scale and tabular-nums styles
     index.ts
+  providers/
+    LedgerProvider.tsx        # Shared ledger state and global Add/Delete modals across tabs
   utils/
     date.ts                   # Local YYYY-MM-DD helpers, month bounds, month-end check
     currency.ts               # Currency rounding and formatting
@@ -133,13 +147,12 @@ src/
     useTransactions.ts        # Monthly entry list & delete confirmation state
     useLedger.ts              # Orchestration, AppState refresh, save/delete, feedback
   components/
-    DashboardHeader.tsx       # Title, local date header, offline badge
+    DashboardHeader.tsx       # Fixed top app header with title, date, offline indicator
+    ScreenHeader.tsx          # Consistent fixed screen header for secondary tabs
     SummaryCard.tsx           # Reusable income/expense metric tile
     TodaySummary.tsx          # Today's income, expense, and net card
     MonthSummary.tsx          # Month so far / Month-end summary & profit/loss card
-    TransactionCard.tsx       # Entry row with long-press & accessible delete action
-    TransactionList.tsx       # Virtualized FlatList with pull-to-refresh & empty state
-    AddTransactionButton.tsx  # Persistent bottom "+ Add Transaction" CTA
+    TransactionCard.tsx       # Entry card with long-press & accessible delete action
     TransactionTypeSelector.tsx # Accessible segmented Income / Expense selector
     TransactionForm.tsx       # Keyboard-aware modal form with live total calculation
     DeleteConfirmation.tsx    # Confirmation modal ("Delete this record?")
@@ -148,7 +161,10 @@ src/
     LoadingView.tsx           # Initialization loading indicator
     ErrorStateView.tsx        # Database error recovery screen
   screens/
-    HomeScreen.tsx            # Main ledger dashboard screen
+    HomeScreen.tsx            # Dashboard screen (Header + ScrollView summaries & recent entries)
+    TransactionsScreen.tsx    # Full current-month FlatList history screen
+    ReportsScreen.tsx         # Monthly income, expenses, and profit/loss overview
+    SettingsScreen.tsx        # Currency, appearance, database, and app version info
   __tests__/
     sqliteTestAdapter.ts      # Real SQLite test adapter using Node's node:sqlite
     calculations.test.ts      # Unit tests for math, validation, dates, currency

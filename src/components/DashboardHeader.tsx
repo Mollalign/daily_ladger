@@ -12,41 +12,43 @@ export function DashboardHeader({ currentDate }: DashboardHeaderProps) {
   const formattedDate = formatDashboardDate(currentDate);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.titleRow}>
-        <View style={styles.brandGroup}>
-          <View style={styles.iconBadge} accessibilityElementsHidden>
-            <Ionicons name="book-outline" size={20} color={colors.primary} />
-          </View>
-          <View style={styles.textGroup}>
-            <Text style={styles.title} accessibilityRole="header">
-              Daily Ledger
-            </Text>
-            <Text style={styles.dateText}>{formattedDate}</Text>
-          </View>
+    <View style={styles.header}>
+      <View style={styles.brandGroup}>
+        <View style={styles.iconBadge} accessibilityElementsHidden>
+          <Ionicons name="book-outline" size={20} color={colors.primary} />
         </View>
-        <View
-          style={styles.offlineBadge}
-          accessible
-          accessibilityLabel="Offline mode active, stored locally on device">
-          <Ionicons name="shield-checkmark-outline" size={14} color={colors.income} />
-          <Text style={styles.offlineText}>Offline</Text>
+        <View style={styles.textGroup}>
+          <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
+            Daily Ledger
+          </Text>
+          <Text style={styles.dateText} numberOfLines={1}>
+            {formattedDate}
+          </Text>
         </View>
+      </View>
+
+      <View
+        style={styles.offlineBadge}
+        accessible
+        accessibilityLabel="Offline mode active, stored locally on device">
+        <Ionicons name="checkmark-circle" size={14} color={colors.income} />
+        <Text style={styles.offlineText}>Offline</Text>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.lg,
-  },
-  titleRow: {
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
+    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
   },
   brandGroup: {
     flex: 1,
@@ -55,8 +57,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   iconBadge: {
-    width: 42,
-    height: 42,
+    width: 38,
+    height: 38,
     borderRadius: radius.md,
     backgroundColor: colors.primarySoft,
     borderWidth: 1,
@@ -68,13 +70,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    ...typography.title,
+    ...typography.heading,
+    fontSize: 20,
+    lineHeight: 24,
     color: colors.textPrimary,
   },
   dateText: {
     ...typography.caption,
     color: colors.textSecondary,
-    marginTop: 2,
+    marginTop: 1,
   },
   offlineBadge: {
     flexDirection: 'row',
@@ -85,7 +89,7 @@ const styles = StyleSheet.create({
     borderColor: colors.incomeBorder,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    paddingVertical: 4,
   },
   offlineText: {
     ...typography.micro,

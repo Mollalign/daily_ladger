@@ -1,4 +1,5 @@
-import { ENTRIES_TABLE } from '@/src/constants/database';
+import { getCurrencyConfig, type SupportedCurrencyCode } from '@/src/constants/currency';
+import { CURRENCY_SETTING_KEY, ENTRIES_TABLE, SETTINGS_TABLE } from '@/src/constants/database';
 import type {
   CreateEntryInput,
   LedgerEntry,
@@ -30,6 +31,10 @@ interface SingleTotalRow {
   total: number | null;
 }
 
+interface SettingValueRow {
+  value: string;
+}
+
 export interface LedgerRepository {
   createEntry(input: CreateEntryInput): Promise<LedgerEntry>;
   deleteEntry(id: number): Promise<boolean>;
@@ -39,6 +44,8 @@ export interface LedgerRepository {
   getMonthTotals(referenceDate?: Date): Promise<MonthTotals>;
   getIncomeTotal(startDate: string, endDate: string): Promise<number>;
   getExpenseTotal(startDate: string, endDate: string): Promise<number>;
+  getCurrencyCode(): Promise<SupportedCurrencyCode>;
+  setCurrencyCode(code: SupportedCurrencyCode): Promise<void>;
 }
 
 function mapRowToEntry(row: EntryRow): LedgerEntry {
@@ -218,6 +225,36 @@ export function createLedgerRepository(getDb: () => Promise<SQLiteExecutor>): Le
     }
   }
 
+  async function getCurrencyCode(): Promise<SupportedCurrencyCode> {
+    try {
+      const db = await getDb();
+      const row = await db.getFirstAsync<SettingValueRow>(
+        `SELECT value FROM ${SETTINGS_TABLE} WHERE key = ?;`,
+        [CURRENCY_SETTING_KEY]
+      );
+      return getCurrencyConfig(row?.value).code;
+    } catch (error) {
+      logDevDatabaseError('getCurrencyCode', error);
+      throw new Error('Could not load currency preference.');
+    }
+  }
+
+  async function setCurrencyCode(code: SupportedCurrencyCode): Promise<void> {
+    const validCode = getCurrencyConfig(code).code;
+    try {
+      const db = await getDb();
+      await db.runAsync(
+        `INSERT INTO ${SETTINGS_TABLE} (key, value)
+         VALUES (?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value;`,
+        [CURRENCY_SETTING_KEY, validCode]
+      );
+    } catch (error) {
+      logDevDatabaseError('setCurrencyCode', error);
+      throw new Error('Could not save currency preference.');
+    }
+  }
+
   return {
     createEntry,
     deleteEntry,
@@ -229,5 +266,7 @@ export function createLedgerRepository(getDb: () => Promise<SQLiteExecutor>): Le
       getTotalByType('INCOME', startDate, endDate),
     getExpenseTotal: (startDate: string, endDate: string) =>
       getTotalByType('EXPENSE', startDate, endDate),
+    getCurrencyCode,
+    setCurrencyCode,
   };
 }

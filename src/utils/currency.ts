@@ -23,12 +23,13 @@ export function formatAmountNumber(
 }
 
 /**
- * Formats a monetary value using the centralized currency configuration.
- * Negative values are formatted as `-$200.00` rather than `$-200.00`.
+ * Formats a monetary value using the provided or default currency configuration.
+ * Negative values are formatted as `-$200.00` or `-ETB 200.00`.
  */
 export function formatCurrency(amount: number, config: CurrencyConfig = DEFAULT_CURRENCY): string {
   const safeValue = Number.isFinite(amount) ? roundCurrency(amount) : 0;
   const isNegative = safeValue < 0;
   const formattedNumber = formatAmountNumber(Math.abs(safeValue), config);
-  return `${isNegative ? '-' : ''}${config.symbol}${formattedNumber}`;
+  const separator = config.spaceAfterSymbol ? ' ' : '';
+  return `${isNegative ? '-' : ''}${config.symbol}${separator}${formattedNumber}`;
 }

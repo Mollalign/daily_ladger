@@ -1,12 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
+import {
+  DEFAULT_CURRENCY,
+  getCurrencyConfig,
+  type CurrencyConfig,
+  type SupportedCurrencyCode,
+} from '@/src/constants/currency';
 import { initializeDatabase } from '@/src/database/database';
 import {
   createEntry,
   deleteEntry,
+  getCurrencyCode,
   getEntriesForMonth,
   getMonthTotals,
   getTodayTotals,
+  setCurrencyCode,
 } from '@/src/database/ledgerRepository';
 import type { FeedbackMessage, TransactionFormErrors, TransactionType } from '@/src/types/ledger';
 import { validateTransactionInput } from '@/src/utils/calculations';
@@ -29,6 +37,7 @@ export function useLedger() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<FeedbackMessage | null>(null);
+  const [currency, setCurrency] = useState<CurrencyConfig>(DEFAULT_CURRENCY);
 
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const feedbackCounterRef = useRef(0);
@@ -63,10 +72,11 @@ export function useLedger() {
 
   const loadLedgerState = useCallback(async () => {
     const now = new Date();
-    const [monthEntries, nextTodayTotals, nextMonthTotals] = await Promise.all([
+    const [monthEntries, nextTodayTotals, nextMonthTotals, savedCurrencyCode] = await Promise.all([
       getEntriesForMonth(now),
       getTodayTotals(now),
       getMonthTotals(now),
+      getCurrencyCode(),
     ]);
 
     if (!isMountedRef.current) {
@@ -75,6 +85,7 @@ export function useLedger() {
 
     setEntries(monthEntries);
     applyTotals(nextTodayTotals, nextMonthTotals, now);
+    setCurrency(getCurrencyConfig(savedCurrencyCode));
   }, [applyTotals, setEntries]);
 
   const runInitialLoad = useCallback(async () => {
@@ -212,11 +223,31 @@ export function useLedger() {
     }
   }, [cancelDelete, entryToDelete, isDeleting, loadLedgerState, showFeedback]);
 
+  const changeCurrency = useCallback(
+    async (code: SupportedCurrencyCode) => {
+      const nextCurrency = getCurrencyConfig(code);
+      try {
+        await setCurrencyCode(nextCurrency.code);
+        if (isMountedRef.current) {
+          setCurrency(nextCurrency);
+          showFeedback('success', `Currency changed to ${nextCurrency.code}.`);
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Could not update currency.';
+        if (isMountedRef.current) {
+          showFeedback('error', message);
+        }
+      }
+    },
+    [showFeedback]
+  );
+
   return {
     currentDate,
     entries,
     todayTotals,
     monthTotals,
+    currency,
     isInitializing,
     isRefreshing,
     isSaving,
@@ -227,6 +258,7 @@ export function useLedger() {
     retryInit,
     refresh,
     addTransaction,
+    changeCurrency,
     requestDelete,
     cancelDelete,
     confirmDelete,

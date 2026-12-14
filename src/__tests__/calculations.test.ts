@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getCurrencyConfig } from '@/src/constants/currency';
 import type { LedgerEntry } from '@/src/types/ledger';
 import {
   calculateLineTotal,
@@ -11,6 +12,7 @@ import { formatAmountNumber, formatCurrency } from '@/src/utils/currency';
 import {
   formatDashboardDate,
   formatEntryDate,
+  formatEntryDateLong,
   formatLocalDateISO,
   getMonthDateRange,
   getMonthPeriodLabel,
@@ -210,15 +212,19 @@ describe('Date, month-end label, and currency utilities', () => {
       endDate: '2026-12-31',
     });
     expect(formatEntryDate('2026-12-14')).toBe('14 Dec 2026');
+    expect(formatEntryDateLong('2026-12-14')).toBe('December 14, 2026');
     expect(formatDashboardDate(lateNight)).toBe('Monday, December 14');
   });
 
-  it('formats currency using centralized configuration', () => {
-    expect(formatCurrency(1250)).toBe('$1,250.00');
-    expect(formatCurrency(-200)).toBe('-$200.00');
+  it('formats currency using ETB by default and supports USD, EUR, and GBP', () => {
+    expect(formatCurrency(1250)).toBe('ETB 1,250.00');
+    expect(formatCurrency(-200)).toBe('-ETB 200.00');
     expect(formatAmountNumber(20)).toBe('20.00');
-    expect(
-      formatCurrency(150, { code: 'EUR', symbol: '€', locale: 'en-US', decimalPlaces: 2 })
-    ).toBe('€150.00');
+
+    expect(formatCurrency(1250, getCurrencyConfig('USD'))).toBe('$1,250.00');
+    expect(formatCurrency(-200, getCurrencyConfig('USD'))).toBe('-$200.00');
+    expect(formatCurrency(150, getCurrencyConfig('EUR'))).toBe('€150.00');
+    expect(formatCurrency(99.5, getCurrencyConfig('GBP'))).toBe('£99.50');
+    expect(getCurrencyConfig('UNKNOWN').code).toBe('ETB');
   });
 });

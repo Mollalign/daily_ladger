@@ -83,11 +83,7 @@ export default function TabsLayout() {
           tabBarLabel: 'Settings',
           tabBarAccessibilityLabel: 'Application settings tab',
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name={focused ? 'settings' : 'settings-outline'}
-              size={size}
-              color={color}
-            />
+            <Ionicons name={focused ? 'settings' : 'settings-outline'} size={size} color={color} />
           ),
         }}
       />

@@ -120,3 +120,25 @@ export function formatEntryDate(isoDate: string): string {
 
   return `${day} ${monthName} ${year}`;
 }
+
+/**
+ * Formats a stored YYYY-MM-DD date into a full readable date, e.g. "December 14, 2026".
+ * Parses date components directly to avoid UTC midnight shift.
+ */
+export function formatEntryDateLong(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) {
+    return isoDate;
+  }
+
+  const year = Number(match[1]);
+  const monthIndex = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const monthName = MONTH_LONG_NAMES[monthIndex];
+
+  if (!monthName || day < 1 || day > 31) {
+    return isoDate;
+  }
+
+  return `${monthName} ${day}, ${year}`;
+}

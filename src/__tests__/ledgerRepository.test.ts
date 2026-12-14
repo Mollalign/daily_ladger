@@ -214,6 +214,7 @@ describe('Ledger SQLite Repository', () => {
         unit: 15,
         total: 45,
       });
+      await firstRepo.setCurrencyCode('EUR');
       await firstConnection.closeAsync();
 
       const secondConnection = new NodeSQLiteTestAdapter(dbFile);
@@ -224,10 +225,20 @@ describe('Ledger SQLite Repository', () => {
       expect(entries).toHaveLength(1);
       expect(entries[0].item).toBe('Persisted Coffee');
       expect(entries[0].total).toBe(45);
+      expect(await secondRepo.getCurrencyCode()).toBe('EUR');
 
       await secondConnection.closeAsync();
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it('defaults currency preference to ETB and updates between ETB, USD, EUR, and GBP', async () => {
+    expect(await repo.getCurrencyCode()).toBe('ETB');
+
+    for (const code of ['USD', 'EUR', 'GBP', 'ETB'] as const) {
+      await repo.setCurrencyCode(code);
+      expect(await repo.getCurrencyCode()).toBe(code);
     }
   });
 });

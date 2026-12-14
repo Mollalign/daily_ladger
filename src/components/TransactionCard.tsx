@@ -1,25 +1,31 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '@/src/theme';
+import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
+import { colors, radius, shadows, spacing, typography } from '@/src/theme';
 import type { LedgerEntry } from '@/src/types/ledger';
-import { formatAmountNumber, formatCurrency } from '@/src/utils/currency';
-import { formatEntryDate } from '@/src/utils/date';
+import { formatCurrency } from '@/src/utils/currency';
+import { formatEntryDateLong } from '@/src/utils/date';
 
 interface TransactionCardProps {
   entry: LedgerEntry;
   onRequestDelete: (entry: LedgerEntry) => void;
+  currency?: CurrencyConfig;
 }
 
-export function TransactionCard({ entry, onRequestDelete }: TransactionCardProps) {
+export function TransactionCard({
+  entry,
+  onRequestDelete,
+  currency = DEFAULT_CURRENCY,
+}: TransactionCardProps) {
   const isIncome = entry.type === 'INCOME';
   const accentColor = isIncome ? colors.income : colors.expense;
   const badgeBackground = isIncome ? colors.incomeSoft : colors.expenseSoft;
   const badgeBorder = isIncome ? colors.incomeBorder : colors.expenseBorder;
   const typeIcon: keyof typeof Ionicons.glyphMap = isIncome ? 'arrow-up' : 'arrow-down';
-  const formattedDate = formatEntryDate(entry.date);
-  const formattedUnit = formatAmountNumber(entry.unit);
-  const formattedTotal = formatCurrency(entry.total);
+  const formattedDate = formatEntryDateLong(entry.date);
+  const formattedUnit = formatCurrency(entry.unit, currency);
+  const formattedTotal = formatCurrency(entry.total, currency);
 
   return (
     <Pressable
@@ -30,16 +36,13 @@ export function TransactionCard({ entry, onRequestDelete }: TransactionCardProps
       accessibilityLabel={`${entry.type} transaction: ${entry.item}, ${entry.qty} times ${formattedUnit}, total ${formattedTotal}, on ${formattedDate}`}
       accessibilityHint="Press and hold to delete this transaction">
       <View style={styles.topRow}>
-        <View style={styles.metaGroup}>
-          <Text style={styles.dateText}>{formattedDate}</Text>
-          <View
-            style={[
-              styles.typeBadge,
-              { backgroundColor: badgeBackground, borderColor: badgeBorder },
-            ]}>
-            <Ionicons name={typeIcon} size={12} color={accentColor} />
-            <Text style={[styles.typeBadgeText, { color: accentColor }]}>{entry.type}</Text>
-          </View>
+        <View
+          style={[
+            styles.typeBadge,
+            { backgroundColor: badgeBackground, borderColor: badgeBorder },
+          ]}>
+          <Ionicons name={typeIcon} size={12} color={accentColor} />
+          <Text style={[styles.typeBadgeText, { color: accentColor }]}>{entry.type}</Text>
         </View>
 
         <Pressable
@@ -56,18 +59,19 @@ export function TransactionCard({ entry, onRequestDelete }: TransactionCardProps
       </View>
 
       <View style={styles.mainRow}>
-        <Text style={styles.itemText} numberOfLines={2}>
-          {entry.item}
-        </Text>
-        <Text style={[styles.totalText, { color: accentColor }]}>
-          {isIncome ? '+' : '-'}
-          {formattedTotal}
-        </Text>
+        <View style={styles.itemColumn}>
+          <Text style={styles.itemText} numberOfLines={2}>
+            {entry.item}
+          </Text>
+          <Text style={styles.breakdownText}>
+            {entry.qty} × {formattedUnit}
+          </Text>
+        </View>
+
+        <Text style={[styles.totalText, { color: accentColor }]}>{formattedTotal}</Text>
       </View>
 
-      <Text style={styles.breakdownText}>
-        {entry.qty} × {formattedUnit} = {formattedTotal}
-      </Text>
+      <Text style={styles.dateText}>{formattedDate}</Text>
     </Pressable>
   );
 }
@@ -81,6 +85,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.sm,
     gap: spacing.xs,
+    ...shadows.card,
   },
   cardPressed: {
     backgroundColor: colors.surfaceMuted,
@@ -92,23 +97,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
-  metaGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    flexWrap: 'wrap',
-    flex: 1,
-  },
-  dateText: {
-    ...typography.caption,
-    color: colors.textSecondary,
-  },
   typeBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
+    gap: 4,
     paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
+    paddingVertical: 3,
     borderRadius: radius.pill,
     borderWidth: 1,
   },
@@ -129,16 +123,24 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginTop: 2,
   },
+  itemColumn: {
+    flex: 1,
+    gap: 2,
+  },
   itemText: {
     ...typography.subheading,
     color: colors.textPrimary,
-    flex: 1,
+  },
+  breakdownText: {
+    ...typography.caption,
+    color: colors.textSecondary,
   },
   totalText: {
     ...typography.rowAmount,
+    fontSize: 17,
     textAlign: 'right',
   },
-  breakdownText: {
+  dateText: {
     ...typography.caption,
     color: colors.textMuted,
     marginTop: 2,

@@ -32,7 +32,9 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
 
   if (ledger.isInitializing) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top', 'bottom']}>
+      <SafeAreaView
+        style={{ flex: 1, backgroundColor: colors.background }}
+        edges={['top', 'bottom']}>
         <LoadingView />
       </SafeAreaView>
     );
@@ -40,7 +42,9 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
 
   if (ledger.initError) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top', 'bottom']}>
+      <SafeAreaView
+        style={{ flex: 1, backgroundColor: colors.background }}
+        edges={['top', 'bottom']}>
         <ErrorStateView message={ledger.initError} onRetry={ledger.retryInit} />
       </SafeAreaView>
     );
@@ -58,6 +62,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
       <TransactionForm
         visible={isFormVisible}
         isSaving={ledger.isSaving}
+        currency={ledger.currency}
         onClose={closeAddForm}
         onSubmit={ledger.addTransaction}
       />
@@ -65,6 +70,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
       <DeleteConfirmation
         entry={ledger.entryToDelete}
         isDeleting={ledger.isDeleting}
+        currency={ledger.currency}
         onCancel={ledger.cancelDelete}
         onConfirm={ledger.confirmDelete}
       />

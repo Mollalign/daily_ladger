@@ -13,3 +13,5 @@ export const getTodayTotals = defaultRepository.getTodayTotals;
 export const getMonthTotals = defaultRepository.getMonthTotals;
 export const getIncomeTotal = defaultRepository.getIncomeTotal;
 export const getExpenseTotal = defaultRepository.getExpenseTotal;
+export const getCurrencyCode = defaultRepository.getCurrencyCode;
+export const setCurrencyCode = defaultRepository.setCurrencyCode;

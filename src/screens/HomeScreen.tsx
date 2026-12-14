@@ -1,99 +1,113 @@
-import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AddTransactionButton } from '@/src/components/AddTransactionButton';
 import { DashboardHeader } from '@/src/components/DashboardHeader';
-import { DeleteConfirmation } from '@/src/components/DeleteConfirmation';
-import { ErrorStateView } from '@/src/components/ErrorStateView';
+import { EmptyState } from '@/src/components/EmptyState';
 import { FeedbackBanner } from '@/src/components/FeedbackBanner';
-import { LoadingView } from '@/src/components/LoadingView';
 import { MonthSummary } from '@/src/components/MonthSummary';
 import { TodaySummary } from '@/src/components/TodaySummary';
-import { TransactionForm } from '@/src/components/TransactionForm';
-import { TransactionList } from '@/src/components/TransactionList';
-import { useLedger } from '@/src/hooks/useLedger';
-import { colors } from '@/src/theme';
+import { TransactionCard } from '@/src/components/TransactionCard';
+import { useLedgerContext } from '@/src/providers/LedgerProvider';
+import { colors, radius, spacing, touchTarget, typography } from '@/src/theme';
+
+const RECENT_PREVIEW_LIMIT = 5;
 
 export function HomeScreen() {
+  const router = useRouter();
   const {
     currentDate,
     entries,
     todayTotals,
     monthTotals,
-    isInitializing,
+    currency,
     isRefreshing,
-    isSaving,
-    isDeleting,
-    initError,
-    entryToDelete,
     feedback,
-    retryInit,
     refresh,
-    addTransaction,
+    openAddForm,
     requestDelete,
-    cancelDelete,
-    confirmDelete,
     dismissFeedback,
-  } = useLedger();
+  } = useLedgerContext();
 
-  const [isFormVisible, setIsFormVisible] = useState(false);
-
-  const openForm = () => setIsFormVisible(true);
-  const closeForm = () => setIsFormVisible(false);
-
-  if (isInitializing) {
-    return (
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-        <LoadingView />
-      </SafeAreaView>
-    );
-  }
-
-  if (initError) {
-    return (
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-        <ErrorStateView message={initError} onRetry={retryInit} />
-      </SafeAreaView>
-    );
-  }
-
-  const listHeader = (
-    <View>
-      <DashboardHeader currentDate={currentDate} />
-      {feedback ? <FeedbackBanner feedback={feedback} onDismiss={dismissFeedback} /> : null}
-      <TodaySummary totals={todayTotals} />
-      <MonthSummary totals={monthTotals} />
-    </View>
-  );
+  const recentEntries = entries.slice(0, RECENT_PREVIEW_LIMIT);
+  const hasMoreEntries = entries.length > RECENT_PREVIEW_LIMIT;
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-      <View style={styles.content}>
-        <TransactionList
-          entries={entries}
-          isRefreshing={isRefreshing}
-          onRefresh={refresh}
-          onRequestDelete={requestDelete}
-          onAddPress={openForm}
-          listHeader={listHeader}
-        />
-      </View>
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <DashboardHeader currentDate={currentDate} />
 
-      <AddTransactionButton onPress={openForm} />
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={refresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }>
+        {feedback ? <FeedbackBanner feedback={feedback} onDismiss={dismissFeedback} /> : null}
 
-      <TransactionForm
-        visible={isFormVisible}
-        isSaving={isSaving}
-        onClose={closeForm}
-        onSubmit={addTransaction}
-      />
+        <TodaySummary totals={todayTotals} currency={currency} />
+        <MonthSummary totals={monthTotals} currency={currency} />
 
-      <DeleteConfirmation
-        entry={entryToDelete}
-        isDeleting={isDeleting}
-        onCancel={cancelDelete}
-        onConfirm={confirmDelete}
-      />
+        <View style={styles.transactionsHeader}>
+          <View style={styles.transactionsTitleGroup}>
+            <Text style={styles.sectionTitle} accessibilityRole="header">
+              Current Month Transactions
+            </Text>
+            <Text style={styles.countText}>
+              {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
+            </Text>
+          </View>
+
+          {entries.length > 0 ? (
+            <Pressable
+              onPress={openAddForm}
+              style={({ pressed }) => [
+                styles.quickAddButton,
+                pressed && styles.quickAddButtonPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Add transaction">
+              <Ionicons name="add" size={16} color={colors.textOnAccent} />
+              <Text style={styles.quickAddText}>Add</Text>
+            </Pressable>
+          ) : null}
+        </View>
+
+        {entries.length === 0 ? (
+          <EmptyState onAddPress={openAddForm} />
+        ) : (
+          <View>
+            {recentEntries.map((entry) => (
+              <TransactionCard
+                key={entry.id}
+                entry={entry}
+                currency={currency}
+                onRequestDelete={requestDelete}
+              />
+            ))}
+
+            {hasMoreEntries ? (
+              <Pressable
+                onPress={() => router.push('/transactions')}
+                style={({ pressed }) => [
+                  styles.viewAllButton,
+                  pressed && styles.viewAllButtonPressed,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={`View all ${entries.length} transactions`}>
+                <Text style={styles.viewAllText}>View all {entries.length} transactions</Text>
+                <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+              </Pressable>
+            ) : null}
+          </View>
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -101,9 +115,72 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    backgroundColor: colors.surface,
+  },
+  scrollView: {
+    flex: 1,
     backgroundColor: colors.background,
   },
-  content: {
+  scrollContent: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xxl,
+  },
+  transactionsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  transactionsTitleGroup: {
     flex: 1,
+  },
+  sectionTitle: {
+    ...typography.heading,
+    fontSize: 17,
+    color: colors.textPrimary,
+  },
+  countText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  quickAddButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    minHeight: 36,
+  },
+  quickAddButtonPressed: {
+    backgroundColor: colors.primaryPressed,
+  },
+  quickAddText: {
+    ...typography.caption,
+    fontWeight: '700',
+    color: colors.textOnAccent,
+  },
+  viewAllButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    minHeight: touchTarget.minHeight,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginTop: spacing.xs,
+  },
+  viewAllButtonPressed: {
+    backgroundColor: colors.surfaceMuted,
+  },
+  viewAllText: {
+    ...typography.subheading,
+    color: colors.primary,
   },
 });

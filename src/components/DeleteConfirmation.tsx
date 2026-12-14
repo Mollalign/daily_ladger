@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
 import { colors, radius, spacing, touchTarget, typography } from '@/src/theme';
 import type { LedgerEntry } from '@/src/types/ledger';
 import { formatAmountNumber, formatCurrency } from '@/src/utils/currency';
@@ -9,6 +10,7 @@ import { formatEntryDate } from '@/src/utils/date';
 interface DeleteConfirmationProps {
   entry: LedgerEntry | null;
   isDeleting: boolean;
+  currency?: CurrencyConfig;
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -16,6 +18,7 @@ interface DeleteConfirmationProps {
 export function DeleteConfirmation({
   entry,
   isDeleting,
+  currency = DEFAULT_CURRENCY,
   onCancel,
   onConfirm,
 }: DeleteConfirmationProps) {
@@ -50,7 +53,8 @@ export function DeleteConfirmation({
                 {entry.item}
               </Text>
               <Text style={styles.previewAmount}>
-                {entry.qty} × {formatAmountNumber(entry.unit)} = {formatCurrency(entry.total)}
+                {entry.qty} × {formatAmountNumber(entry.unit, currency)} ={' '}
+                {formatCurrency(entry.total, currency)}
               </Text>
             </View>
           ) : null}

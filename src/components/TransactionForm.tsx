@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DEFAULT_CURRENCY } from '@/src/constants/currency';
+import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
 import { DEFAULT_QUANTITY } from '@/src/constants/database';
 import type { SaveTransactionResult } from '@/src/hooks/useLedger';
 import { colors, radius, spacing, touchTarget, typography } from '@/src/theme';
@@ -25,6 +25,7 @@ import { TransactionTypeSelector } from './TransactionTypeSelector';
 interface TransactionFormProps {
   visible: boolean;
   isSaving: boolean;
+  currency?: CurrencyConfig;
   onClose: () => void;
   onSubmit: (input: {
     type: TransactionType;
@@ -34,7 +35,13 @@ interface TransactionFormProps {
   }) => Promise<SaveTransactionResult>;
 }
 
-export function TransactionForm({ visible, isSaving, onClose, onSubmit }: TransactionFormProps) {
+export function TransactionForm({
+  visible,
+  isSaving,
+  currency = DEFAULT_CURRENCY,
+  onClose,
+  onSubmit,
+}: TransactionFormProps) {
   const insets = useSafeAreaInsets();
 
   const [type, setType] = useState<TransactionType>('INCOME');
@@ -188,7 +195,7 @@ export function TransactionForm({ visible, isSaving, onClose, onSubmit }: Transa
               <View style={[styles.fieldGroup, styles.halfField]}>
                 <Text style={styles.label}>Amount per unit *</Text>
                 <View style={[styles.currencyInputWrapper, errors.unit ? styles.inputError : null]}>
-                  <Text style={styles.currencyPrefix}>{DEFAULT_CURRENCY.symbol}</Text>
+                  <Text style={styles.currencyPrefix}>{currency.symbol}</Text>
                   <TextInput
                     ref={unitInputRef}
                     value={unit}
@@ -227,14 +234,14 @@ export function TransactionForm({ visible, isSaving, onClose, onSubmit }: Transa
               accessible
               accessibilityLabel={
                 liveTotal !== null
-                  ? `Calculated total: ${formatCurrency(liveTotal)}`
+                  ? `Calculated total: ${formatCurrency(liveTotal, currency)}`
                   : 'Calculated total: enter amount per unit'
               }>
               <View>
                 <Text style={styles.totalPreviewLabel}>Calculated Total</Text>
                 <Text style={styles.totalFormulaText}>
                   {liveTotal !== null
-                    ? `${previewQty} × ${formatAmountNumber(Number(unit.trim()))}`
+                    ? `${previewQty} × ${formatAmountNumber(Number(unit.trim()), currency)}`
                     : 'Quantity × Unit amount'}
                 </Text>
               </View>
@@ -243,7 +250,7 @@ export function TransactionForm({ visible, isSaving, onClose, onSubmit }: Transa
                   styles.totalPreviewValue,
                   { color: isIncome ? colors.income : colors.expense },
                 ]}>
-                {liveTotal !== null ? formatCurrency(liveTotal) : '—'}
+                {liveTotal !== null ? formatCurrency(liveTotal, currency) : '—'}
               </Text>
             </View>
 

@@ -1,29 +1,31 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '@/src/theme';
+import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
+import { colors, radius, shadows, spacing, typography } from '@/src/theme';
 import type { MonthTotals } from '@/src/types/ledger';
 import { formatCurrency } from '@/src/utils/currency';
 import { SummaryCard } from './SummaryCard';
 
 interface MonthSummaryProps {
   totals: MonthTotals;
+  currency?: CurrencyConfig;
 }
 
-export function MonthSummary({ totals }: MonthSummaryProps) {
+export function MonthSummary({ totals, currency = DEFAULT_CURRENCY }: MonthSummaryProps) {
   const isProfit = totals.status === 'PROFIT';
   const statusAccent = isProfit ? colors.profit : colors.loss;
   const statusBg = isProfit ? colors.profitSoft : colors.lossSoft;
   const statusBorder = isProfit ? colors.profitBorder : colors.lossBorder;
   const statusIcon: keyof typeof Ionicons.glyphMap = isProfit ? 'trending-up' : 'trending-down';
-  const formattedResult = formatCurrency(totals.displayAmount);
+  const formattedResult = formatCurrency(totals.displayAmount, currency);
   const isMonthEnd = totals.periodLabel === 'MONTH-END SUMMARY';
 
   return (
     <View style={styles.sectionCard}>
       <View style={styles.headerRow}>
         <View style={styles.eyebrowRow}>
-          <Ionicons name="calendar-outline" size={15} color={colors.primary} />
+          <Ionicons name="calendar-outline" size={14} color={colors.primary} />
           <Text style={styles.eyebrow}>{totals.periodLabel}</Text>
         </View>
         {isMonthEnd ? (
@@ -34,12 +36,19 @@ export function MonthSummary({ totals }: MonthSummaryProps) {
       </View>
 
       <View style={styles.metricsRow}>
-        <SummaryCard label="Income" amount={totals.income} variant="income" iconName="arrow-up" />
+        <SummaryCard
+          label="Income"
+          amount={totals.income}
+          variant="income"
+          iconName="arrow-up"
+          currency={currency}
+        />
         <SummaryCard
           label="Expense"
           amount={totals.expense}
           variant="expense"
           iconName="arrow-down"
+          currency={currency}
         />
       </View>
 
@@ -47,11 +56,9 @@ export function MonthSummary({ totals }: MonthSummaryProps) {
         style={[styles.resultCard, { backgroundColor: statusBg, borderColor: statusBorder }]}
         accessible
         accessibilityLabel={`${totals.periodLabel} ${totals.status}: ${formattedResult}`}>
-        <View style={styles.statusGroup}>
-          <View style={[styles.statusBadge, { backgroundColor: statusAccent }]}>
-            <Ionicons name={statusIcon} size={14} color={colors.textOnAccent} />
-            <Text style={styles.statusBadgeText}>{totals.status}</Text>
-          </View>
+        <View style={[styles.statusBadge, { backgroundColor: statusAccent }]}>
+          <Ionicons name={statusIcon} size={14} color={colors.textOnAccent} />
+          <Text style={styles.statusBadgeText}>{totals.status}</Text>
         </View>
 
         <Text
@@ -72,9 +79,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing.lg,
+    padding: spacing.md,
     marginBottom: spacing.lg,
-    gap: spacing.md,
+    gap: spacing.sm,
+    ...shadows.card,
   },
   headerRow: {
     flexDirection: 'row',
@@ -104,7 +112,7 @@ const styles = StyleSheet.create({
   },
   metricsRow: {
     flexDirection: 'row',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   resultCard: {
     flexDirection: 'row',
@@ -113,12 +121,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm + 2,
     gap: spacing.md,
-  },
-  statusGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   statusBadge: {
     flexDirection: 'row',
@@ -136,6 +140,8 @@ const styles = StyleSheet.create({
   },
   resultAmount: {
     ...typography.heroAmount,
+    fontSize: 22,
+    lineHeight: 28,
     flexShrink: 1,
     textAlign: 'right',
   },
