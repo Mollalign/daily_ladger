@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { radius, spacing, typography, useTheme, type ThemePalette } from '@/src/theme';
 
-export type StatusBadgeTone = 'income' | 'expense' | 'neutral' | 'warning';
+export type StatusBadgeTone = 'income' | 'expense' | 'neutral';
 
 interface StatusBadgeProps {
   label: string;
@@ -18,8 +18,6 @@ function getTonePalette(colors: ThemePalette, tone: StatusBadgeTone) {
       return { text: colors.income, bg: colors.incomeSoft, border: colors.incomeBorder };
     case 'expense':
       return { text: colors.expense, bg: colors.expenseSoft, border: colors.expenseBorder };
-    case 'warning':
-      return { text: colors.warning, bg: colors.warningSoft, border: colors.warningSoft };
     default:
       return {
         text: colors.brand.navy,

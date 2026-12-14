@@ -31,7 +31,9 @@ export function MonthSummary({ totals, currency = DEFAULT_CURRENCY }: MonthSumma
     <SummaryCard style={styles.card}>
       <View style={styles.headerRow}>
         <Text style={styles.eyebrow}>{totals.periodLabel}</Text>
-        {isMonthEnd ? <StatusBadge label="Final Day" tone="warning" /> : null}
+        {isMonthEnd ? (
+          <StatusBadge label="Final Day" tone="neutral" iconName="calendar-outline" />
+        ) : null}
       </View>
 
       <View style={styles.metricsRow}>
@@ -116,8 +118,6 @@ function createStyles(colors: ThemePalette) {
     },
     resultAmount: {
       ...typography.heroAmount,
-      fontSize: 22,
-      lineHeight: 28,
       flexShrink: 1,
       textAlign: 'right',
     },

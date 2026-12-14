@@ -169,7 +169,7 @@ export function OnboardingScreen() {
         scrollEventThrottle={16}
         onMomentumScrollEnd={handleMomentumScrollEnd}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
-          useNativeDriver: false,
+          useNativeDriver: true,
         })}
         style={styles.pager}>
         {ONBOARDING_SLIDES.map((slide) => (
@@ -209,9 +209,9 @@ export function OnboardingScreen() {
               index * pageWidth,
               (index + 1) * pageWidth,
             ];
-            const dotWidth = scrollX.interpolate({
+            const dotScaleX = scrollX.interpolate({
               inputRange,
-              outputRange: [8, 24, 8],
+              outputRange: [0.8, 2.2, 0.8],
               extrapolate: 'clamp',
             });
             const dotOpacity = scrollX.interpolate({
@@ -226,8 +226,8 @@ export function OnboardingScreen() {
                 style={[
                   styles.dot,
                   {
-                    width: dotWidth,
                     opacity: dotOpacity,
+                    transform: [{ scaleX: dotScaleX }],
                     backgroundColor: colors.primary,
                   },
                 ]}
@@ -361,10 +361,11 @@ function createStyles(colors: ThemePalette) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: spacing.sm,
+      gap: spacing.md,
       paddingVertical: spacing.xs,
     },
     dot: {
+      width: 10,
       height: 8,
       borderRadius: radius.pill,
     },

@@ -428,7 +428,6 @@ function createStyles(colors: ThemePalette) {
     },
     sheetTitle: {
       ...typography.heading,
-      fontSize: 19,
       color: colors.textPrimary,
     },
     closeButton: {
@@ -454,9 +453,7 @@ function createStyles(colors: ThemePalette) {
       paddingHorizontal: spacing.xs,
     },
     detailsToggleText: {
-      ...typography.caption,
-      fontSize: 14,
-      fontWeight: '600',
+      ...typography.subheading,
       color: colors.primary,
     },
     submitErrorText: {
@@ -489,8 +486,7 @@ function createStyles(colors: ThemePalette) {
       textAlign: 'center',
     },
     discardSubtitle: {
-      ...typography.body,
-      fontSize: 14,
+      ...typography.bodySmall,
       color: colors.textSecondary,
       textAlign: 'center',
     },

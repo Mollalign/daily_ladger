@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 import { DEFAULT_THEME_MODE, getThemePalette, type ThemeMode, type ThemePalette } from './colors';
 
 interface ThemeContextValue {
@@ -12,8 +12,15 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 export function ThemeProvider({ mode, children }: { mode: ThemeMode; children: React.ReactNode }) {
-  const colors = getThemePalette(mode);
-  return <ThemeContext.Provider value={{ mode, colors }}>{children}</ThemeContext.Provider>;
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      mode,
+      colors: getThemePalette(mode),
+    }),
+    [mode]
+  );
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme(): ThemeContextValue {

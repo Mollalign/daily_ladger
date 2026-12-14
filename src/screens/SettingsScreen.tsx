@@ -564,9 +564,9 @@ function createStyles(colors: ThemePalette) {
       color: colors.textMuted,
     },
     rowValue: {
-      ...typography.caption,
+      ...typography.bodySmall,
+      fontWeight: '500',
       color: colors.textSecondary,
-      fontSize: 14,
     },
     divider: {
       height: 1,
@@ -604,8 +604,7 @@ function createStyles(colors: ThemePalette) {
       textAlign: 'center',
     },
     dialogMessage: {
-      ...typography.body,
-      fontSize: 14,
+      ...typography.bodySmall,
       color: colors.textSecondary,
       textAlign: 'center',
     },

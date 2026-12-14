@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useMemo } from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
 import { radius, shadows, spacing, typography, useTheme, type ThemePalette } from '@/src/theme';
@@ -14,7 +14,7 @@ interface TransactionRowProps {
   referenceDate?: Date;
 }
 
-export function TransactionRow({
+function TransactionRowComponent({
   entry,
   onRequestDelete,
   currency = DEFAULT_CURRENCY,
@@ -22,6 +22,10 @@ export function TransactionRow({
 }: TransactionRowProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+
+  const handleRequestDelete = useCallback(() => {
+    onRequestDelete(entry);
+  }, [entry, onRequestDelete]);
 
   const isIncome = entry.type === 'INCOME';
   const accentColor = isIncome ? colors.income : colors.expense;
@@ -35,7 +39,7 @@ export function TransactionRow({
 
   return (
     <Pressable
-      onLongPress={() => onRequestDelete(entry)}
+      onLongPress={handleRequestDelete}
       delayLongPress={320}
       style={styles.row}
       accessibilityRole="button"
@@ -67,7 +71,7 @@ export function TransactionRow({
         </Text>
         <TouchableOpacity
           activeOpacity={0.7}
-          onPress={() => onRequestDelete(entry)}
+          onPress={handleRequestDelete}
           hitSlop={10}
           style={styles.deleteButton}
           accessibilityRole="button"
@@ -78,6 +82,8 @@ export function TransactionRow({
     </Pressable>
   );
 }
+
+export const TransactionRow = memo(TransactionRowComponent);
 
 function createStyles(colors: ThemePalette) {
   return StyleSheet.create({

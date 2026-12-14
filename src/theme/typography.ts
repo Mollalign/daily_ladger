@@ -1,4 +1,4 @@
-import { Platform, type TextStyle } from 'react-native';
+import { type TextStyle } from 'react-native';
 
 const tabularStyle: TextStyle = {
   fontVariant: ['tabular-nums'],
@@ -47,6 +47,12 @@ export const typography = {
     lineHeight: 20,
   } satisfies TextStyle,
 
+  bodySmall: {
+    fontSize: 14,
+    fontWeight: '400',
+    lineHeight: 20,
+  } satisfies TextStyle,
+
   caption: {
     fontSize: 13,
     fontWeight: '500',
@@ -80,11 +86,6 @@ export const typography = {
     fontSize: 16,
     fontWeight: '700',
     lineHeight: 22,
-    ...tabularStyle,
-  } satisfies TextStyle,
-
-  monoFallback: {
-    fontFamily: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }),
     ...tabularStyle,
   } satisfies TextStyle,
 } as const;

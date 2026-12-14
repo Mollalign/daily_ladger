@@ -1,6 +1,14 @@
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Platform, StatusBar, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ConfirmDialog } from '@/src/components/ConfirmDialog';
@@ -70,6 +78,15 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
     />
   );
 
+  const contextValue = useMemo<LedgerContextValue>(
+    () => ({
+      ...ledger,
+      openAddForm,
+      closeAddForm,
+    }),
+    [closeAddForm, ledger, openAddForm]
+  );
+
   // Keep matching background rendered underneath the native splash screen until
   // SQLite, onboarding preference, and totals finish loading.
   if (ledger.isInitializing) {
@@ -98,12 +115,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider mode={ledger.themeMode}>
       {statusBarElement}
-      <LedgerContext.Provider
-        value={{
-          ...ledger,
-          openAddForm,
-          closeAddForm,
-        }}>
+      <LedgerContext.Provider value={contextValue}>
         <View
           onLayout={hideNativeSplash}
           style={{ flex: 1, backgroundColor: activeColors.background }}>

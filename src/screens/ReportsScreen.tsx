@@ -213,9 +213,7 @@ function createStyles(colors: ThemePalette) {
       textTransform: 'capitalize',
     },
     heroValue: {
-      ...typography.display,
-      fontSize: 24,
-      lineHeight: 30,
+      ...typography.heroAmount,
       flexShrink: 1,
       textAlign: 'right',
     },

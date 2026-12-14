@@ -57,13 +57,11 @@ function createStyles(colors: ThemePalette) {
     },
     title: {
       ...typography.heading,
-      fontSize: 16,
       color: colors.textPrimary,
       textAlign: 'center',
     },
     subtitle: {
-      ...typography.body,
-      fontSize: 14,
+      ...typography.bodySmall,
       color: colors.textSecondary,
       textAlign: 'center',
       marginTop: spacing.xs,

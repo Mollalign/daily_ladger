@@ -29,7 +29,7 @@ export function SecondaryButton({
       style={[styles.button, disabled ? styles.disabled : null]}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}>
-      {iconName ? <Ionicons name={iconName} size={18} color={colors.primary} /> : null}
+      {iconName ? <Ionicons name={iconName} size={18} color={colors.brand.navy} /> : null}
       <Text style={styles.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
         {label}
       </Text>
@@ -56,7 +56,7 @@ function createStyles(colors: ThemePalette) {
     },
     label: {
       ...typography.subheading,
-      color: colors.textPrimary,
+      color: colors.brand.navy,
     },
   });
 }

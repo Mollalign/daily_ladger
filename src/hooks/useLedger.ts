@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 import {
   DEFAULT_CURRENCY,
@@ -55,6 +55,11 @@ export function useLedger() {
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const feedbackCounterRef = useRef(0);
   const isMountedRef = useRef(true);
+  const isReadyForRefreshRef = useRef(false);
+
+  useEffect(() => {
+    isReadyForRefreshRef.current = !isInitializing && !initError;
+  }, [initError, isInitializing]);
 
   const clearFeedbackTimer = useCallback(() => {
     if (feedbackTimerRef.current) {
@@ -152,7 +157,7 @@ export function useLedger() {
   useEffect(() => {
     let previousState: AppStateStatus = AppState.currentState;
     const subscription = AppState.addEventListener('change', (nextState) => {
-      if (previousState !== 'active' && nextState === 'active' && !isInitializing && !initError) {
+      if (previousState !== 'active' && nextState === 'active' && isReadyForRefreshRef.current) {
         void loadLedgerState().catch(() => {
           if (isMountedRef.current) {
             showFeedback('error', 'Failed to refresh ledger data.');
@@ -165,7 +170,7 @@ export function useLedger() {
     return () => {
       subscription.remove();
     };
-  }, [initError, isInitializing, loadLedgerState, showFeedback]);
+  }, [loadLedgerState, showFeedback]);
 
   const refresh = useCallback(async () => {
     if (isRefreshing || isInitializing) {
@@ -371,36 +376,70 @@ export function useLedger() {
     }
   }, [isCompletingOnboarding, showFeedback]);
 
-  return {
-    currentDate,
-    entries,
-    totalEntryCount,
-    todayTotals,
-    monthTotals,
-    currency,
-    themeMode,
-    hasCompletedOnboarding,
-    isCompletingOnboarding,
-    isInitializing,
-    isRefreshing,
-    isSaving,
-    isDeleting,
-    isClearing,
-    initError,
-    entryToDelete,
-    feedback,
-    retryInit,
-    completeOnboarding,
-    refresh,
-    refreshIfDateChanged,
-    addTransaction,
-    changeCurrency,
-    changeThemeMode,
-    exportLedgerCsv,
-    clearAllTransactions,
-    requestDelete,
-    cancelDelete,
-    confirmDelete,
-    dismissFeedback,
-  };
+  return useMemo(
+    () => ({
+      currentDate,
+      entries,
+      totalEntryCount,
+      todayTotals,
+      monthTotals,
+      currency,
+      themeMode,
+      hasCompletedOnboarding,
+      isCompletingOnboarding,
+      isInitializing,
+      isRefreshing,
+      isSaving,
+      isDeleting,
+      isClearing,
+      initError,
+      entryToDelete,
+      feedback,
+      retryInit,
+      completeOnboarding,
+      refresh,
+      refreshIfDateChanged,
+      addTransaction,
+      changeCurrency,
+      changeThemeMode,
+      exportLedgerCsv,
+      clearAllTransactions,
+      requestDelete,
+      cancelDelete,
+      confirmDelete,
+      dismissFeedback,
+    }),
+    [
+      addTransaction,
+      cancelDelete,
+      changeCurrency,
+      changeThemeMode,
+      clearAllTransactions,
+      completeOnboarding,
+      confirmDelete,
+      currency,
+      currentDate,
+      dismissFeedback,
+      entries,
+      entryToDelete,
+      exportLedgerCsv,
+      feedback,
+      hasCompletedOnboarding,
+      initError,
+      isClearing,
+      isCompletingOnboarding,
+      isDeleting,
+      isInitializing,
+      isRefreshing,
+      isSaving,
+      monthTotals,
+      refresh,
+      refreshIfDateChanged,
+      requestDelete,
+      retryInit,
+      themeMode,
+      todayTotals,
+      totalEntryCount,
+    ]
+  );
 }

@@ -43,7 +43,10 @@ export function HomeScreen() {
     }, [refreshIfDateChanged])
   );
 
-  const recentEntries = entries.slice(0, RECENT_PREVIEW_LIMIT);
+  const recentEntries = useMemo(() => entries.slice(0, RECENT_PREVIEW_LIMIT), [entries]);
+  const handleViewAll = useCallback(() => {
+    router.push('/transactions');
+  }, [router]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -82,9 +85,7 @@ export function HomeScreen() {
           title="Recent Transactions"
           meta={`${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`}
           actionLabel={entries.length > RECENT_PREVIEW_LIMIT ? 'View all' : undefined}
-          onActionPress={
-            entries.length > RECENT_PREVIEW_LIMIT ? () => router.push('/transactions') : undefined
-          }
+          onActionPress={entries.length > RECENT_PREVIEW_LIMIT ? handleViewAll : undefined}
         />
 
         {entries.length === 0 ? (

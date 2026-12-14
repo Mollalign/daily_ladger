@@ -126,9 +126,7 @@ function createStyles(colors: ThemePalette) {
       color: colors.textPrimary,
     },
     netAmount: {
-      ...typography.display,
-      fontSize: 24,
-      lineHeight: 30,
+      ...typography.heroAmount,
       flexShrink: 1,
       textAlign: 'right',
     },

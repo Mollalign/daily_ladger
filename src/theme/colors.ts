@@ -56,9 +56,6 @@ export interface ThemePalette {
   readonly lossSoft: string;
   readonly lossBorder: string;
 
-  readonly warning: string;
-  readonly warningSoft: string;
-
   readonly overlay: string;
 }
 
@@ -118,9 +115,6 @@ export const lightColors: ThemePalette = {
   lossSoft: '#FDECEC',
   lossBorder: '#F7C9C9',
 
-  warning: '#B45309',
-  warningSoft: '#FEF3C7',
-
   overlay: 'rgba(20, 32, 51, 0.45)',
 };
 
@@ -179,9 +173,6 @@ export const darkColors: ThemePalette = {
   loss: '#F87171',
   lossSoft: '#36191D',
   lossBorder: '#642A32',
-
-  warning: '#FBBF24',
-  warningSoft: '#33260F',
 
   overlay: 'rgba(2, 6, 23, 0.72)',
 };

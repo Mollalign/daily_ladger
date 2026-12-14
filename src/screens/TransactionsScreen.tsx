@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
+  Platform,
   RefreshControl,
   StyleSheet,
   Text,
@@ -18,7 +19,7 @@ import { FeedbackBanner } from '@/src/components/FeedbackBanner';
 import { SegmentedControl, type SegmentedOption } from '@/src/components/SegmentedControl';
 import { TransactionRow } from '@/src/components/TransactionRow';
 import { useLedgerContext } from '@/src/providers/LedgerProvider';
-import { radius, spacing, typography, useTheme, type ThemePalette } from '@/src/theme';
+import { radius, spacing, touchTarget, typography, useTheme, type ThemePalette } from '@/src/theme';
 import type { LedgerEntry, TransactionType } from '@/src/types/ledger';
 
 type TypeFilter = 'ALL' | TransactionType;
@@ -56,6 +57,7 @@ export function TransactionsScreen() {
   } = useLedgerContext();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('ALL');
 
   const filteredEntries = useMemo(() => {
@@ -74,18 +76,54 @@ export function TransactionsScreen() {
   const hasActiveFilter = searchQuery.trim().length > 0 || typeFilter !== 'ALL';
   const subtitle = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} this month`;
 
-  const clearFilters = () => {
+  const clearFilters = useCallback(() => {
     setSearchQuery('');
     setTypeFilter('ALL');
-  };
+  }, []);
 
-  const renderItem = ({ item }: ListRenderItemInfo<LedgerEntry>) => (
-    <TransactionRow
-      entry={item}
-      currency={currency}
-      referenceDate={currentDate}
-      onRequestDelete={requestDelete}
-    />
+  const clearSearch = useCallback(() => {
+    setSearchQuery('');
+  }, []);
+
+  const keyExtractor = useCallback((item: LedgerEntry) => String(item.id), []);
+
+  const renderItem = useCallback(
+    ({ item }: ListRenderItemInfo<LedgerEntry>) => (
+      <TransactionRow
+        entry={item}
+        currency={currency}
+        referenceDate={currentDate}
+        onRequestDelete={requestDelete}
+      />
+    ),
+    [currency, currentDate, requestDelete]
+  );
+
+  const listHeader = useMemo(
+    () => (
+      <View>
+        {feedback ? <FeedbackBanner feedback={feedback} onDismiss={dismissFeedback} /> : null}
+        {filteredEntries.length > 0 ? (
+          <Text style={styles.hintText}>Long-press a row or tap the trash icon to delete</Text>
+        ) : null}
+      </View>
+    ),
+    [dismissFeedback, feedback, filteredEntries.length, styles.hintText]
+  );
+
+  const listEmpty = useMemo(
+    () =>
+      entries.length > 0 && hasActiveFilter ? (
+        <EmptyState
+          title="No matching transactions"
+          subtitle="Try adjusting your search text or transaction filter."
+          actionLabel="Clear Filters"
+          onActionPress={clearFilters}
+        />
+      ) : (
+        <EmptyState />
+      ),
+    [clearFilters, entries.length, hasActiveFilter]
   );
 
   return (
@@ -93,11 +131,21 @@ export function TransactionsScreen() {
       <AppHeader title="Transactions" subtitle={subtitle} />
 
       <View style={styles.controlsSection}>
-        <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={colors.textMuted} />
+        <View
+          style={[
+            styles.searchBar,
+            { borderColor: isSearchFocused ? colors.primary : colors.border },
+          ]}>
+          <Ionicons
+            name="search"
+            size={18}
+            color={isSearchFocused ? colors.primary : colors.textSecondary}
+          />
           <TextInput
             value={searchQuery}
             onChangeText={setSearchQuery}
+            onFocus={() => setIsSearchFocused(true)}
+            onBlur={() => setIsSearchFocused(false)}
             placeholder="Search transactions..."
             placeholderTextColor={colors.textSecondary}
             style={styles.searchInput}
@@ -107,11 +155,11 @@ export function TransactionsScreen() {
           {searchQuery.length > 0 ? (
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => setSearchQuery('')}
+              onPress={clearSearch}
               hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel="Clear search">
-              <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+              <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -127,11 +175,15 @@ export function TransactionsScreen() {
       <FlatList
         style={styles.list}
         data={filteredEntries}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={keyExtractor}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        initialNumToRender={12}
+        maxToRenderPerBatch={10}
+        windowSize={7}
+        removeClippedSubviews={Platform.OS === 'android'}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
@@ -140,26 +192,8 @@ export function TransactionsScreen() {
             colors={[colors.primary]}
           />
         }
-        ListHeaderComponent={
-          <View>
-            {feedback ? <FeedbackBanner feedback={feedback} onDismiss={dismissFeedback} /> : null}
-            {filteredEntries.length > 0 ? (
-              <Text style={styles.hintText}>Long-press a row or tap the trash icon to delete</Text>
-            ) : null}
-          </View>
-        }
-        ListEmptyComponent={
-          entries.length > 0 && hasActiveFilter ? (
-            <EmptyState
-              title="No matching transactions"
-              subtitle="Try adjusting your search text or transaction filter."
-              actionLabel="Clear Filters"
-              onActionPress={clearFilters}
-            />
-          ) : (
-            <EmptyState />
-          )
-        }
+        ListHeaderComponent={listHeader}
+        ListEmptyComponent={listEmpty}
       />
 
       <AddTransactionBar onPress={openAddForm} />
@@ -186,10 +220,9 @@ function createStyles(colors: ThemePalette) {
       gap: spacing.sm,
       backgroundColor: colors.surface,
       borderRadius: radius.md,
-      borderWidth: 1,
-      borderColor: colors.border,
+      borderWidth: 1.5,
       paddingHorizontal: spacing.md,
-      minHeight: 44,
+      minHeight: touchTarget.minHeight,
     },
     searchInput: {
       ...typography.body,
