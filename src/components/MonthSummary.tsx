@@ -1,0 +1,142 @@
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { colors, radius, spacing, typography } from '@/src/theme';
+import type { MonthTotals } from '@/src/types/ledger';
+import { formatCurrency } from '@/src/utils/currency';
+import { SummaryCard } from './SummaryCard';
+
+interface MonthSummaryProps {
+  totals: MonthTotals;
+}
+
+export function MonthSummary({ totals }: MonthSummaryProps) {
+  const isProfit = totals.status === 'PROFIT';
+  const statusAccent = isProfit ? colors.profit : colors.loss;
+  const statusBg = isProfit ? colors.profitSoft : colors.lossSoft;
+  const statusBorder = isProfit ? colors.profitBorder : colors.lossBorder;
+  const statusIcon: keyof typeof Ionicons.glyphMap = isProfit ? 'trending-up' : 'trending-down';
+  const formattedResult = formatCurrency(totals.displayAmount);
+  const isMonthEnd = totals.periodLabel === 'MONTH-END SUMMARY';
+
+  return (
+    <View style={styles.sectionCard}>
+      <View style={styles.headerRow}>
+        <View style={styles.eyebrowRow}>
+          <Ionicons name="calendar-outline" size={15} color={colors.primary} />
+          <Text style={styles.eyebrow}>{totals.periodLabel}</Text>
+        </View>
+        {isMonthEnd ? (
+          <View style={styles.monthEndTag}>
+            <Text style={styles.monthEndTagText}>Final Day</Text>
+          </View>
+        ) : null}
+      </View>
+
+      <View style={styles.metricsRow}>
+        <SummaryCard label="Income" amount={totals.income} variant="income" iconName="arrow-up" />
+        <SummaryCard
+          label="Expense"
+          amount={totals.expense}
+          variant="expense"
+          iconName="arrow-down"
+        />
+      </View>
+
+      <View
+        style={[styles.resultCard, { backgroundColor: statusBg, borderColor: statusBorder }]}
+        accessible
+        accessibilityLabel={`${totals.periodLabel} ${totals.status}: ${formattedResult}`}>
+        <View style={styles.statusGroup}>
+          <View style={[styles.statusBadge, { backgroundColor: statusAccent }]}>
+            <Ionicons name={statusIcon} size={14} color={colors.textOnAccent} />
+            <Text style={styles.statusBadgeText}>{totals.status}</Text>
+          </View>
+        </View>
+
+        <Text
+          style={[styles.resultAmount, { color: statusAccent }]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}>
+          {formattedResult}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  sectionCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    marginBottom: spacing.lg,
+    gap: spacing.md,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  eyebrowRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    flex: 1,
+  },
+  eyebrow: {
+    ...typography.sectionEyebrow,
+    color: colors.primary,
+  },
+  monthEndTag: {
+    backgroundColor: colors.warningSoft,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: radius.pill,
+  },
+  monthEndTagText: {
+    ...typography.micro,
+    color: colors.warning,
+  },
+  metricsRow: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  resultCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderRadius: radius.md,
+    borderWidth: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    gap: spacing.md,
+  },
+  statusGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
+  },
+  statusBadgeText: {
+    ...typography.caption,
+    color: colors.textOnAccent,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+  },
+  resultAmount: {
+    ...typography.heroAmount,
+    flexShrink: 1,
+    textAlign: 'right',
+  },
+});

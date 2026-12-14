@@ -1,9 +1,8 @@
 {
   "expo": {
-    "name": "daily_ladger",
+    "name": "Daily Ledger",
     "slug": "daily_ladger",
     "version": "1.0.0",
-
     "scheme": "daily-ladger",
     "platforms": ["ios", "android"],
     "web": {
@@ -19,19 +18,16 @@
           "image": "./assets/splash.png",
           "backgroundColor": "#ffffff"
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
-
       "tsconfigPaths": true
     },
-
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-
     "userInterfaceStyle": "light",
-
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true

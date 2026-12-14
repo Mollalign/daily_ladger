@@ -1,26 +1,44 @@
 import { Link, Stack } from 'expo-router';
-
-import { Text, View } from 'react-native';
-
-import { Container } from '@/components/Container';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { colors, spacing, typography } from '@/src/theme';
 
 export default function NotFoundScreen() {
   return (
-    <View className={styles.container}>
-      <Stack.Screen options={{ title: 'Oops!' }} />
-      <Container>
-        <Text className={styles.title}>{"This screen doesn't exist."}</Text>
-        <Link href="/" className={styles.link}>
-          <Text className={styles.linkText}>Go to home screen!</Text>
+    <SafeAreaView style={styles.container}>
+      <Stack.Screen options={{ title: 'Not Found' }} />
+      <View style={styles.content}>
+        <Text style={styles.title}>This screen doesn&apos;t exist.</Text>
+        <Link href="/" style={styles.link}>
+          <Text style={styles.linkText}>Return to Daily Ledger</Text>
         </Link>
-      </Container>
-    </View>
+      </View>
+    </SafeAreaView>
   );
 }
 
-const styles = {
-  container: `flex flex-1 bg-white`,
-  title: `text-xl font-bold`,
-  link: `mt-4 pt-4`,
-  linkText: `text-base text-[#2e78b7]`,
-};
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.xxl,
+  },
+  title: {
+    ...typography.heading,
+    color: colors.textPrimary,
+  },
+  link: {
+    marginTop: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  linkText: {
+    ...typography.subheading,
+    color: colors.primary,
+  },
+});
