@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, shadows, spacing, touchTarget, typography } from '@/src/theme';
 
@@ -61,11 +61,12 @@ export function BottomTabBar({ state, descriptors, navigation }: BottomTabBarPro
         };
 
         return (
-          <Pressable
+          <TouchableOpacity
             key={route.key}
+            activeOpacity={0.7}
             onPress={handlePress}
             onLongPress={handleLongPress}
-            style={({ pressed }) => [styles.tabItem, pressed && styles.tabItemPressed]}
+            style={styles.tabItem}
             accessibilityRole="tab"
             accessibilityState={{ selected: isFocused }}
             accessibilityLabel={options.tabBarAccessibilityLabel ?? `${label} tab`}>
@@ -81,7 +82,7 @@ export function BottomTabBar({ state, descriptors, navigation }: BottomTabBarPro
                 { backgroundColor: isFocused ? colors.primary : 'transparent' },
               ]}
             />
-          </Pressable>
+          </TouchableOpacity>
         );
       })}
     </View>
@@ -92,11 +93,12 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingTop: spacing.sm,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.xs,
     ...shadows.tabBar,
   },
   tabItem: {
@@ -106,9 +108,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
     paddingVertical: spacing.xs,
-  },
-  tabItemPressed: {
-    opacity: 0.75,
   },
   tabLabel: {
     ...typography.micro,

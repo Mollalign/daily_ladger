@@ -12,7 +12,7 @@ export function AddTransactionBar({ onPress }: AddTransactionBarProps) {
     <View style={styles.container}>
       <PrimaryButton
         label="Add Transaction"
-        iconName="add"
+        iconName="add-circle-outline"
         onPress={onPress}
         accessibilityLabel="Add transaction"
         accessibilityHint="Opens the form to record a new income or expense"
@@ -23,10 +23,11 @@ export function AddTransactionBar({ onPress }: AddTransactionBarProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.background,
+    width: '100%',
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.md,
   },
 });

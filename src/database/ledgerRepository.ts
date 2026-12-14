@@ -7,6 +7,9 @@ const defaultRepository = createLedgerRepository(getDatabase);
 
 export const createEntry = defaultRepository.createEntry;
 export const deleteEntry = defaultRepository.deleteEntry;
+export const getAllEntries = defaultRepository.getAllEntries;
+export const getTotalEntryCount = defaultRepository.getTotalEntryCount;
+export const clearAllEntries = defaultRepository.clearAllEntries;
 export const getEntriesForMonth = defaultRepository.getEntriesForMonth;
 export const getEntriesByDate = defaultRepository.getEntriesByDate;
 export const getTodayTotals = defaultRepository.getTodayTotals;

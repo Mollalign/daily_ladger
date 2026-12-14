@@ -9,6 +9,7 @@ import {
   validateTransactionInput,
 } from '@/src/utils/calculations';
 import { formatAmountNumber, formatCurrency } from '@/src/utils/currency';
+import { formatEntriesAsCsv } from '@/src/utils/export';
 import {
   formatActivityDate,
   formatDashboardDate,
@@ -234,5 +235,23 @@ describe('Date, month-end label, and currency utilities', () => {
     expect(formatCurrency(150, getCurrencyConfig('EUR'))).toBe('€150.00');
     expect(formatCurrency(99.5, getCurrencyConfig('GBP'))).toBe('£99.50');
     expect(getCurrencyConfig('UNKNOWN').code).toBe('ETB');
+  });
+
+  it('formats ledger entries as CSV and escapes quotes/commas', () => {
+    const csv = formatEntriesAsCsv([
+      {
+        id: 1,
+        date: '2026-12-14',
+        type: 'INCOME',
+        item: 'Coffee, "Special"',
+        qty: 5,
+        unit: 20,
+        total: 100,
+      },
+    ]);
+
+    expect(csv).toBe(
+      'Date,Type,Item,Quantity,Unit,Total\n2026-12-14,INCOME,"Coffee, ""Special""",5,20.00,100.00'
+    );
   });
 });

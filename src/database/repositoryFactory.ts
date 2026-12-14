@@ -35,9 +35,16 @@ interface SettingValueRow {
   value: string;
 }
 
+interface CountRow {
+  count: number;
+}
+
 export interface LedgerRepository {
   createEntry(input: CreateEntryInput): Promise<LedgerEntry>;
   deleteEntry(id: number): Promise<boolean>;
+  getAllEntries(): Promise<LedgerEntry[]>;
+  getTotalEntryCount(): Promise<number>;
+  clearAllEntries(): Promise<number>;
   getEntriesForMonth(referenceDate?: Date): Promise<LedgerEntry[]>;
   getEntriesByDate(dateISO: string): Promise<LedgerEntry[]>;
   getTodayTotals(referenceDate?: Date): Promise<TodayTotals>;
@@ -129,6 +136,47 @@ export function createLedgerRepository(getDb: () => Promise<SQLiteExecutor>): Le
     } catch (error) {
       logDevDatabaseError('deleteEntry', error);
       throw new Error('Could not delete transaction. Please try again.');
+    }
+  }
+
+  async function getAllEntries(): Promise<LedgerEntry[]> {
+    try {
+      const db = await getDb();
+      const rows = await db.getAllAsync<EntryRow>(
+        `SELECT id, date, type, item, qty, unit, total
+         FROM ${ENTRIES_TABLE}
+         ORDER BY date DESC, id DESC;`,
+        []
+      );
+      return rows.map(mapRowToEntry);
+    } catch (error) {
+      logDevDatabaseError('getAllEntries', error);
+      throw new Error('Could not load ledger records.');
+    }
+  }
+
+  async function getTotalEntryCount(): Promise<number> {
+    try {
+      const db = await getDb();
+      const row = await db.getFirstAsync<CountRow>(
+        `SELECT COUNT(*) AS count FROM ${ENTRIES_TABLE};`,
+        []
+      );
+      return row?.count ?? 0;
+    } catch (error) {
+      logDevDatabaseError('getTotalEntryCount', error);
+      throw new Error('Could not count ledger records.');
+    }
+  }
+
+  async function clearAllEntries(): Promise<number> {
+    try {
+      const db = await getDb();
+      const result = await db.runAsync(`DELETE FROM ${ENTRIES_TABLE};`, []);
+      return result.changes;
+    } catch (error) {
+      logDevDatabaseError('clearAllEntries', error);
+      throw new Error('Could not clear ledger records.');
     }
   }
 
@@ -258,6 +306,9 @@ export function createLedgerRepository(getDb: () => Promise<SQLiteExecutor>): Le
   return {
     createEntry,
     deleteEntry,
+    getAllEntries,
+    getTotalEntryCount,
+    clearAllEntries,
     getEntriesForMonth,
     getEntriesByDate,
     getTodayTotals,

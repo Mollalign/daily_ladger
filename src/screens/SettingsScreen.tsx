@@ -1,21 +1,24 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Modal, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '@/src/components/AppHeader';
 import { FeedbackBanner } from '@/src/components/FeedbackBanner';
+import { PrimaryButton } from '@/src/components/PrimaryButton';
+import { SecondaryButton } from '@/src/components/SecondaryButton';
+import { StatusBadge } from '@/src/components/StatusBadge';
 import { SummaryCard } from '@/src/components/SummaryCard';
-import { SUPPORTED_CURRENCIES } from '@/src/constants/currency';
+import { SUPPORTED_CURRENCIES, type CurrencyConfig } from '@/src/constants/currency';
 import { useLedgerContext } from '@/src/providers/LedgerProvider';
 import { colors, radius, spacing, touchTarget, typography } from '@/src/theme';
 
-interface SettingRowProps {
+interface InfoRowProps {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   value: string;
 }
 
-function SettingRow({ icon, label, value }: SettingRowProps) {
+function InfoRow({ icon, label, value }: InfoRowProps) {
   return (
     <View style={styles.row} accessible accessibilityLabel={`${label}: ${value}`}>
       <View style={styles.rowLeft}>
@@ -29,12 +32,101 @@ function SettingRow({ icon, label, value }: SettingRowProps) {
   );
 }
 
+interface ActionRowProps {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  subtitle: string;
+  onPress: () => void;
+  tone?: 'default' | 'destructive';
+  disabled?: boolean;
+}
+
+function ActionRow({
+  icon,
+  title,
+  subtitle,
+  onPress,
+  tone = 'default',
+  disabled = false,
+}: ActionRowProps) {
+  const isDestructive = tone === 'destructive';
+  const iconColor = isDestructive ? colors.expense : colors.primary;
+  const iconBg = isDestructive ? colors.expenseSoft : colors.primarySoft;
+
+  return (
+    <TouchableOpacity
+      activeOpacity={0.7}
+      onPress={onPress}
+      disabled={disabled}
+      style={[styles.actionRow, disabled ? styles.disabledRow : null]}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${subtitle}`}>
+      <View style={styles.actionLeft}>
+        <View style={[styles.rowIconBox, { backgroundColor: iconBg }]}>
+          <Ionicons name={icon} size={17} color={iconColor} />
+        </View>
+        <View style={styles.actionTextGroup}>
+          <Text style={[styles.rowLabel, isDestructive ? { color: colors.expense } : null]}>
+            {title}
+          </Text>
+          <Text style={styles.rowSubtitle} numberOfLines={1}>
+            {subtitle}
+          </Text>
+        </View>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+    </TouchableOpacity>
+  );
+}
+
 export function SettingsScreen() {
-  const { currency, changeCurrency, feedback, dismissFeedback } = useLedgerContext();
+  const {
+    currency,
+    totalEntryCount,
+    isClearing,
+    changeCurrency,
+    exportLedgerCsv,
+    clearAllTransactions,
+    feedback,
+    dismissFeedback,
+  } = useLedgerContext();
+
+  const [isExporting, setIsExporting] = useState(false);
+  const [isClearConfirmVisible, setIsClearConfirmVisible] = useState(false);
+
+  const currencyRows: [CurrencyConfig, CurrencyConfig][] = [
+    [SUPPORTED_CURRENCIES[0], SUPPORTED_CURRENCIES[1]],
+    [SUPPORTED_CURRENCIES[2], SUPPORTED_CURRENCIES[3]],
+  ];
+
+  const handleExport = async () => {
+    if (isExporting) {
+      return;
+    }
+    setIsExporting(true);
+    try {
+      const csv = await exportLedgerCsv();
+      if (csv) {
+        await Share.share({
+          title: 'Daily Ledger Export',
+          message: csv,
+        });
+      }
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleConfirmClear = async () => {
+    const cleared = await clearAllTransactions();
+    if (cleared) {
+      setIsClearConfirmVisible(false);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <AppHeader title="Settings" subtitle="Preferences & app info" />
+      <AppHeader title="Settings" subtitle="Currency, backup & preferences" />
 
       <ScrollView
         style={styles.scrollView}
@@ -42,80 +134,170 @@ export function SettingsScreen() {
         showsVerticalScrollIndicator={false}>
         {feedback ? <FeedbackBanner feedback={feedback} onDismiss={dismissFeedback} /> : null}
 
+        <SummaryCard style={styles.heroCard}>
+          <View style={styles.heroTop}>
+            <View style={styles.heroBrand}>
+              <View style={styles.heroIcon}>
+                <Ionicons name="book-outline" size={20} color={colors.primary} />
+              </View>
+              <View>
+                <Text style={styles.heroTitle}>Daily Ledger</Text>
+                <Text style={styles.heroSubtitle}>Offline Bookkeeping</Text>
+              </View>
+            </View>
+            <StatusBadge label="Local DB" tone="income" iconName="shield-checkmark" />
+          </View>
+
+          <View style={styles.heroStats}>
+            <View style={styles.statPill}>
+              <Text style={styles.statLabel}>Saved Records</Text>
+              <Text style={styles.statValue}>{totalEntryCount}</Text>
+            </View>
+            <View style={styles.statPill}>
+              <Text style={styles.statLabel}>Active Currency</Text>
+              <Text style={styles.statValue}>{currency.code}</Text>
+            </View>
+          </View>
+        </SummaryCard>
+
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>CURRENCY</Text>
-          <SummaryCard style={styles.card}>
-            <View accessibilityRole="radiogroup">
-              {SUPPORTED_CURRENCIES.map((option, index) => {
-                const isSelected = option.code === currency.code;
-                const isLast = index === SUPPORTED_CURRENCIES.length - 1;
-
-                return (
-                  <React.Fragment key={option.code}>
-                    <Pressable
+          <View style={styles.currencyGrid} accessibilityRole="radiogroup">
+            {currencyRows.map((pair, rowIndex) => (
+              <View key={rowIndex} style={styles.currencyRowPair}>
+                {pair.map((option) => {
+                  const isSelected = option.code === currency.code;
+                  return (
+                    <TouchableOpacity
+                      key={option.code}
+                      activeOpacity={0.75}
                       onPress={() => void changeCurrency(option.code)}
-                      style={({ pressed }) => [
-                        styles.currencyRow,
-                        pressed && styles.currencyRowPressed,
-                      ]}
+                      style={[styles.currencyCard, isSelected ? styles.currencyCardSelected : null]}
                       accessibilityRole="radio"
                       accessibilityState={{ checked: isSelected }}
                       accessibilityLabel={`${option.name} (${option.code})`}>
-                      <View style={styles.currencyLeft}>
+                      <View style={styles.currencyCardTop}>
                         <View
-                          style={[styles.symbolBadge, isSelected && styles.symbolBadgeSelected]}>
+                          style={[
+                            styles.symbolBadge,
+                            isSelected ? styles.symbolBadgeSelected : null,
+                          ]}>
                           <Text
-                            style={[styles.symbolText, isSelected && styles.symbolTextSelected]}>
+                            style={[
+                              styles.symbolText,
+                              isSelected ? styles.symbolTextSelected : null,
+                            ]}>
                             {option.symbol}
                           </Text>
                         </View>
-                        <View>
-                          <Text style={styles.rowLabel}>{option.name}</Text>
-                          <Text style={styles.codeLabel}>{option.code}</Text>
-                        </View>
+                        <Ionicons
+                          name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
+                          size={20}
+                          color={isSelected ? colors.primary : colors.borderStrong}
+                        />
                       </View>
-
-                      <Ionicons
-                        name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
-                        size={22}
-                        color={isSelected ? colors.primary : colors.borderStrong}
-                      />
-                    </Pressable>
-                    {!isLast ? <View style={styles.divider} /> : null}
-                  </React.Fragment>
-                );
-              })}
-            </View>
-          </SummaryCard>
+                      <Text
+                        style={[
+                          styles.currencyName,
+                          isSelected ? styles.currencyNameSelected : null,
+                        ]}
+                        numberOfLines={1}>
+                        {option.name}
+                      </Text>
+                      <Text style={styles.currencyCode}>{option.code}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            ))}
+          </View>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>GENERAL</Text>
-          <SummaryCard style={styles.card}>
-            <SettingRow
-              icon="cash-outline"
-              label="Active Currency"
-              value={`${currency.code} (${currency.symbol})`}
+          <Text style={styles.sectionLabel}>DATA & BACKUP</Text>
+          <SummaryCard style={styles.groupCard}>
+            <ActionRow
+              icon="share-outline"
+              title="Export Ledger (CSV)"
+              subtitle={
+                totalEntryCount > 0
+                  ? `Share ${totalEntryCount} ${totalEntryCount === 1 ? 'record' : 'records'} as CSV`
+                  : 'Add transactions first to export'
+              }
+              onPress={() => void handleExport()}
+              disabled={isExporting}
             />
             <View style={styles.divider} />
-            <SettingRow icon="contrast-outline" label="Appearance" value="Light (Fixed)" />
-          </SummaryCard>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>DATA</Text>
-          <SummaryCard style={styles.card}>
-            <SettingRow icon="server-outline" label="Database" value="Local / Offline" />
+            <ActionRow
+              icon="trash-outline"
+              title="Clear All Records"
+              subtitle={
+                totalEntryCount > 0
+                  ? `Delete all ${totalEntryCount} stored transactions`
+                  : 'No stored transactions to delete'
+              }
+              tone="destructive"
+              onPress={() => setIsClearConfirmVisible(true)}
+              disabled={totalEntryCount === 0 || isClearing}
+            />
           </SummaryCard>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>ABOUT</Text>
-          <SummaryCard style={styles.card}>
-            <SettingRow icon="book-outline" label="Daily Ledger" value="Version 1.0" />
+          <SummaryCard style={styles.groupCard}>
+            <InfoRow icon="server-outline" label="Storage" value="Offline SQLite" />
+            <View style={styles.divider} />
+            <InfoRow icon="sunny-outline" label="Appearance" value="Light Theme" />
+            <View style={styles.divider} />
+            <InfoRow icon="information-circle-outline" label="Version" value="1.0.0" />
           </SummaryCard>
         </View>
       </ScrollView>
+
+      <Modal
+        visible={isClearConfirmVisible}
+        transparent
+        statusBarTranslucent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!isClearing) {
+            setIsClearConfirmVisible(false);
+          }
+        }}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.dialog} accessibilityViewIsModal>
+            <View style={styles.dialogIcon}>
+              <Ionicons name="warning-outline" size={24} color={colors.expense} />
+            </View>
+            <Text style={styles.dialogTitle} accessibilityRole="header">
+              Clear all records?
+            </Text>
+            <Text style={styles.dialogMessage}>
+              This will permanently delete all {totalEntryCount}{' '}
+              {totalEntryCount === 1 ? 'transaction' : 'transactions'} from your device. Your
+              currency preference will be kept.
+            </Text>
+            <View style={styles.dialogActions}>
+              <View style={styles.dialogActionSlot}>
+                <SecondaryButton
+                  label="Cancel"
+                  onPress={() => setIsClearConfirmVisible(false)}
+                  disabled={isClearing}
+                />
+              </View>
+              <View style={styles.dialogActionSlot}>
+                <PrimaryButton
+                  label="Clear All"
+                  tone="destructive"
+                  onPress={() => void handleConfirmClear()}
+                  loading={isClearing}
+                />
+              </View>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -135,6 +317,62 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxl,
     gap: spacing.lg,
   },
+  heroCard: {
+    gap: spacing.md,
+  },
+  heroTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  heroBrand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    flex: 1,
+  },
+  heroIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroTitle: {
+    ...typography.heading,
+    color: colors.textPrimary,
+  },
+  heroSubtitle: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  heroStats: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  statPill: {
+    flex: 1,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: 2,
+  },
+  statLabel: {
+    ...typography.micro,
+    color: colors.textMuted,
+  },
+  statValue: {
+    ...typography.subheading,
+    color: colors.textPrimary,
+  },
   section: {
     gap: spacing.sm,
   },
@@ -143,29 +381,36 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     paddingHorizontal: spacing.xs,
   },
-  card: {
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.lg,
+  currencyGrid: {
+    gap: spacing.sm,
   },
-  currencyRow: {
+  currencyRowPair: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  currencyCard: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
+  currencyCardSelected: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
+    borderWidth: 1.5,
+  },
+  currencyCardTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: touchTarget.minHeight + 8,
-    paddingVertical: spacing.sm,
-    gap: spacing.md,
-  },
-  currencyRowPressed: {
-    opacity: 0.75,
-  },
-  currencyLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
+    marginBottom: spacing.xs,
   },
   symbolBadge: {
-    minWidth: 44,
-    height: 36,
+    minWidth: 40,
+    height: 28,
     paddingHorizontal: spacing.sm,
     borderRadius: radius.sm,
     backgroundColor: colors.surfaceMuted,
@@ -175,21 +420,53 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   symbolBadgeSelected: {
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surface,
     borderColor: colors.primaryBorder,
   },
   symbolText: {
-    ...typography.caption,
+    ...typography.micro,
     fontWeight: '700',
     color: colors.textSecondary,
   },
   symbolTextSelected: {
     color: colors.primary,
   },
-  codeLabel: {
+  currencyName: {
+    ...typography.caption,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  currencyNameSelected: {
+    color: colors.primary,
+  },
+  currencyCode: {
     ...typography.micro,
     color: colors.textMuted,
-    marginTop: 1,
+  },
+  groupCard: {
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.lg,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: touchTarget.minHeight + 8,
+    paddingVertical: spacing.sm,
+    gap: spacing.md,
+  },
+  disabledRow: {
+    opacity: 0.5,
+  },
+  actionLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    flex: 1,
+  },
+  actionTextGroup: {
+    flex: 1,
+    gap: 2,
   },
   row: {
     flexDirection: 'row',
@@ -204,8 +481,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   rowIconBox: {
-    width: 32,
-    height: 32,
+    width: 34,
+    height: 34,
     borderRadius: radius.sm,
     backgroundColor: colors.primarySoft,
     alignItems: 'center',
@@ -216,6 +493,10 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontWeight: '500',
   },
+  rowSubtitle: {
+    ...typography.caption,
+    color: colors.textMuted,
+  },
   rowValue: {
     ...typography.caption,
     color: colors.textSecondary,
@@ -224,5 +505,51 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     backgroundColor: colors.border,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: colors.overlay,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.xl,
+  },
+  dialog: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    padding: spacing.xl,
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  dialogIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.pill,
+    backgroundColor: colors.expenseSoft,
+    borderWidth: 1,
+    borderColor: colors.expenseBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dialogTitle: {
+    ...typography.heading,
+    color: colors.textPrimary,
+    textAlign: 'center',
+  },
+  dialogMessage: {
+    ...typography.body,
+    fontSize: 14,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
+  dialogActions: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    width: '100%',
+    marginTop: spacing.xs,
+  },
+  dialogActionSlot: {
+    flex: 1,
   },
 });

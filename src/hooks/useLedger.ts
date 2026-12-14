@@ -8,17 +8,21 @@ import {
 } from '@/src/constants/currency';
 import { initializeDatabase } from '@/src/database/database';
 import {
+  clearAllEntries,
   createEntry,
   deleteEntry,
+  getAllEntries,
   getCurrencyCode,
   getEntriesForMonth,
   getMonthTotals,
   getTodayTotals,
+  getTotalEntryCount,
   setCurrencyCode,
 } from '@/src/database/ledgerRepository';
 import type { FeedbackMessage, TransactionFormErrors, TransactionType } from '@/src/types/ledger';
 import { validateTransactionInput } from '@/src/utils/calculations';
 import { formatLocalDateISO } from '@/src/utils/date';
+import { formatEntriesAsCsv } from '@/src/utils/export';
 import { useDashboardTotals } from './useDashboardTotals';
 import { useTransactions } from './useTransactions';
 
@@ -35,9 +39,11 @@ export function useLedger() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isClearing, setIsClearing] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<FeedbackMessage | null>(null);
   const [currency, setCurrency] = useState<CurrencyConfig>(DEFAULT_CURRENCY);
+  const [totalEntryCount, setTotalEntryCount] = useState(0);
 
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const feedbackCounterRef = useRef(0);
@@ -72,12 +78,14 @@ export function useLedger() {
 
   const loadLedgerState = useCallback(async () => {
     const now = new Date();
-    const [monthEntries, nextTodayTotals, nextMonthTotals, savedCurrencyCode] = await Promise.all([
-      getEntriesForMonth(now),
-      getTodayTotals(now),
-      getMonthTotals(now),
-      getCurrencyCode(),
-    ]);
+    const [monthEntries, nextTodayTotals, nextMonthTotals, savedCurrencyCode, allCount] =
+      await Promise.all([
+        getEntriesForMonth(now),
+        getTodayTotals(now),
+        getMonthTotals(now),
+        getCurrencyCode(),
+        getTotalEntryCount(),
+      ]);
 
     if (!isMountedRef.current) {
       return;
@@ -86,6 +94,7 @@ export function useLedger() {
     setEntries(monthEntries);
     applyTotals(nextTodayTotals, nextMonthTotals, now);
     setCurrency(getCurrencyConfig(savedCurrencyCode));
+    setTotalEntryCount(allCount);
   }, [applyTotals, setEntries]);
 
   const runInitialLoad = useCallback(async () => {
@@ -253,9 +262,57 @@ export function useLedger() {
     [showFeedback]
   );
 
+  const exportLedgerCsv = useCallback(async (): Promise<string | null> => {
+    try {
+      const allEntries = await getAllEntries();
+      if (allEntries.length === 0) {
+        showFeedback('error', 'No transactions to export yet.');
+        return null;
+      }
+      return formatEntriesAsCsv(allEntries);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not export records.';
+      if (isMountedRef.current) {
+        showFeedback('error', message);
+      }
+      return null;
+    }
+  }, [showFeedback]);
+
+  const clearAllTransactions = useCallback(async (): Promise<boolean> => {
+    if (isClearing) {
+      return false;
+    }
+    setIsClearing(true);
+    try {
+      const removed = await clearAllEntries();
+      await loadLedgerState();
+      if (isMountedRef.current) {
+        showFeedback(
+          'success',
+          removed > 0
+            ? `Cleared ${removed} ${removed === 1 ? 'record' : 'records'}.`
+            : 'Ledger is already empty.'
+        );
+      }
+      return true;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not clear records.';
+      if (isMountedRef.current) {
+        showFeedback('error', message);
+      }
+      return false;
+    } finally {
+      if (isMountedRef.current) {
+        setIsClearing(false);
+      }
+    }
+  }, [isClearing, loadLedgerState, showFeedback]);
+
   return {
     currentDate,
     entries,
+    totalEntryCount,
     todayTotals,
     monthTotals,
     currency,
@@ -263,6 +320,7 @@ export function useLedger() {
     isRefreshing,
     isSaving,
     isDeleting,
+    isClearing,
     initError,
     entryToDelete,
     feedback,
@@ -271,6 +329,8 @@ export function useLedger() {
     refreshIfDateChanged,
     addTransaction,
     changeCurrency,
+    exportLedgerCsv,
+    clearAllTransactions,
     requestDelete,
     cancelDelete,
     confirmDelete,

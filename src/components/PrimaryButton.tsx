@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { colors, radius, shadows, spacing, touchTarget, typography } from '@/src/theme';
 
 interface PrimaryButtonProps {
@@ -26,18 +26,17 @@ export function PrimaryButton({
 }: PrimaryButtonProps) {
   const isDisabled = disabled || loading;
   const bg = tone === 'destructive' ? colors.expense : colors.primary;
-  const bgPressed = tone === 'destructive' ? colors.expense : colors.primaryPressed;
 
   return (
-    <Pressable
+    <TouchableOpacity
+      activeOpacity={0.85}
       onPress={onPress}
       disabled={isDisabled}
-      style={({ pressed }) => [
+      style={[
         styles.button,
-        { backgroundColor: pressed ? bgPressed : bg },
-        tone === 'primary' && shadows.button,
-        pressed && !isDisabled && styles.pressed,
-        isDisabled && styles.disabled,
+        { backgroundColor: bg },
+        tone === 'primary' ? shadows.button : null,
+        isDisabled ? styles.disabled : null,
       ]}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
@@ -50,12 +49,13 @@ export function PrimaryButton({
           <Text style={styles.label}>{label}</Text>
         </>
       )}
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -63,10 +63,6 @@ const styles = StyleSheet.create({
     minHeight: touchTarget.minHeight + 2,
     borderRadius: radius.md,
     paddingHorizontal: spacing.xl,
-  },
-  pressed: {
-    opacity: 0.94,
-    transform: [{ scale: 0.99 }],
   },
   disabled: {
     opacity: 0.65,

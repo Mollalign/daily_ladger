@@ -241,4 +241,34 @@ describe('Ledger SQLite Repository', () => {
       expect(await repo.getCurrencyCode()).toBe(code);
     }
   });
+
+  it('lists all entries across months, counts them, and clears entries while preserving currency', async () => {
+    await repo.setCurrencyCode('USD');
+    await repo.createEntry({
+      date: '2026-11-10',
+      type: 'INCOME',
+      item: 'November Sale',
+      qty: 1,
+      unit: 100,
+      total: 100,
+    });
+    await repo.createEntry({
+      date: '2026-12-14',
+      type: 'EXPENSE',
+      item: 'December Supplies',
+      qty: 2,
+      unit: 25,
+      total: 50,
+    });
+
+    expect(await repo.getTotalEntryCount()).toBe(2);
+    const all = await repo.getAllEntries();
+    expect(all.map((e) => e.item)).toEqual(['December Supplies', 'November Sale']);
+
+    const clearedCount = await repo.clearAllEntries();
+    expect(clearedCount).toBe(2);
+    expect(await repo.getTotalEntryCount()).toBe(0);
+    expect(await repo.getAllEntries()).toEqual([]);
+    expect(await repo.getCurrencyCode()).toBe('USD');
+  });
 });

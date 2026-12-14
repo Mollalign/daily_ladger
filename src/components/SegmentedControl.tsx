@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors, radius, spacing, touchTarget, typography } from '@/src/theme';
 
 export interface SegmentedOption<T extends string> {
@@ -55,17 +55,20 @@ export function SegmentedControl<T extends string>({
         const tonePalette = getToneColors(option.tone);
 
         return (
-          <Pressable
+          <TouchableOpacity
             key={option.value}
+            activeOpacity={0.8}
             disabled={disabled}
             onPress={() => onChange(option.value)}
             style={[
               styles.segment,
-              compact && styles.segmentCompact,
-              isSelected && {
-                backgroundColor: tonePalette.bg,
-                borderColor: tonePalette.border,
-              },
+              compact ? styles.segmentCompact : null,
+              isSelected
+                ? {
+                    backgroundColor: tonePalette.bg,
+                    borderColor: tonePalette.border,
+                  }
+                : null,
             ]}
             accessibilityRole="radio"
             accessibilityState={{ checked: isSelected, disabled }}
@@ -78,11 +81,14 @@ export function SegmentedControl<T extends string>({
               />
             ) : null}
             <Text
-              style={[styles.label, isSelected && { color: tonePalette.text, fontWeight: '600' }]}
+              style={[
+                styles.label,
+                isSelected ? { color: tonePalette.text, fontWeight: '600' } : null,
+              ]}
               numberOfLines={1}>
               {option.label}
             </Text>
-          </Pressable>
+          </TouchableOpacity>
         );
       })}
     </View>
