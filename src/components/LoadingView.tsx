@@ -1,12 +1,15 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '@/src/theme';
+import { spacing, typography, useTheme, type ThemePalette } from '@/src/theme';
 
 interface LoadingViewProps {
   message?: string;
 }
 
 export function LoadingView({ message = 'Loading your ledger...' }: LoadingViewProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View
       style={styles.container}
@@ -20,23 +23,25 @@ export function LoadingView({ message = 'Loading your ledger...' }: LoadingViewP
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xxl,
-  },
-  title: {
-    ...typography.heading,
-    color: colors.textPrimary,
-    marginTop: spacing.lg,
-  },
-  message: {
-    ...typography.body,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
-    textAlign: 'center',
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.xxl,
+    },
+    title: {
+      ...typography.heading,
+      color: colors.textPrimary,
+      marginTop: spacing.lg,
+    },
+    message: {
+      ...typography.body,
+      color: colors.textSecondary,
+      marginTop: spacing.xs,
+      textAlign: 'center',
+    },
+  });
+}

@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
-import { colors, radius, spacing, typography } from '@/src/theme';
+import { radius, spacing, typography, useTheme, type ThemePalette } from '@/src/theme';
 import type { TransactionType } from '@/src/types/ledger';
 import { formatAmountNumber, formatCurrency } from '@/src/utils/currency';
 
@@ -10,6 +10,7 @@ interface TotalPreviewProps {
   qty: number;
   rawUnit: string;
   total: number | null;
+  itemized: boolean;
   currency?: CurrencyConfig;
 }
 
@@ -18,28 +19,31 @@ export function TotalPreview({
   qty,
   rawUnit,
   total,
+  itemized,
   currency = DEFAULT_CURRENCY,
 }: TotalPreviewProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const isIncome = type === 'INCOME';
   const accent = isIncome ? colors.income : colors.expense;
   const background = isIncome ? colors.incomeSoft : colors.expenseSoft;
   const border = isIncome ? colors.incomeBorder : colors.expenseBorder;
-  const formattedTotal = total !== null ? formatCurrency(total, currency) : '—';
+  const formattedTotal =
+    total !== null ? formatCurrency(total, currency) : formatCurrency(0, currency);
 
   return (
     <View
       style={[styles.card, { backgroundColor: background, borderColor: border }]}
       accessible
-      accessibilityLabel={
-        total !== null ? `Total: ${formattedTotal}` : 'Total: enter amount per unit'
-      }>
+      accessibilityLabel={`Total: ${formattedTotal}`}>
       <View style={styles.left}>
-        <Text style={styles.eyebrow}>TOTAL</Text>
-        <Text style={styles.formula} numberOfLines={1}>
-          {total !== null
-            ? `${qty} × ${formatAmountNumber(Number(rawUnit.trim()), currency)}`
-            : 'Quantity × Amount per unit'}
-        </Text>
+        <Text style={styles.label}>Total</Text>
+        {itemized && total !== null ? (
+          <Text style={styles.formula} numberOfLines={1}>
+            {qty} × {formatAmountNumber(Number(rawUnit.trim()), currency)}
+          </Text>
+        ) : null}
       </View>
 
       <Text
@@ -53,32 +57,34 @@ export function TotalPreview({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  left: {
-    flexShrink: 1,
-    gap: 2,
-  },
-  eyebrow: {
-    ...typography.sectionEyebrow,
-    color: colors.textSecondary,
-  },
-  formula: {
-    ...typography.caption,
-    color: colors.textSecondary,
-  },
-  value: {
-    ...typography.heroAmount,
-    flexShrink: 1,
-    textAlign: 'right',
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    card: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.md,
+    },
+    left: {
+      flexShrink: 1,
+      gap: 2,
+    },
+    label: {
+      ...typography.subheading,
+      color: colors.textPrimary,
+    },
+    formula: {
+      ...typography.caption,
+      color: colors.textSecondary,
+    },
+    value: {
+      ...typography.heroAmount,
+      flexShrink: 1,
+      textAlign: 'right',
+    },
+  });
+}

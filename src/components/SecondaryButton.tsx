@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { colors, radius, spacing, touchTarget, typography } from '@/src/theme';
+import { radius, spacing, touchTarget, typography, useTheme, type ThemePalette } from '@/src/theme';
 
 interface SecondaryButtonProps {
   label: string;
@@ -18,6 +18,9 @@ export function SecondaryButton({
   disabled = false,
   accessibilityLabel,
 }: SecondaryButtonProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <TouchableOpacity
       activeOpacity={0.75}
@@ -27,29 +30,33 @@ export function SecondaryButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}>
       {iconName ? <Ionicons name={iconName} size={18} color={colors.primary} /> : null}
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+        {label}
+      </Text>
     </TouchableOpacity>
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    minHeight: touchTarget.minHeight,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    paddingHorizontal: spacing.lg,
-  },
-  disabled: {
-    opacity: 0.6,
-  },
-  label: {
-    ...typography.subheading,
-    color: colors.textPrimary,
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    button: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.xs,
+      minHeight: touchTarget.minHeight,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.borderStrong,
+      paddingHorizontal: spacing.lg,
+    },
+    disabled: {
+      opacity: 0.6,
+    },
+    label: {
+      ...typography.subheading,
+      color: colors.textPrimary,
+    },
+  });
+}

@@ -36,7 +36,7 @@ export function parseQuantityInput(rawQty: string): ParseResult<number> {
   }
 
   if (!INTEGER_PATTERN.test(trimmed)) {
-    return { valid: false, error: 'Quantity must be a whole number greater than 0.' };
+    return { valid: false, error: 'Enter a valid whole number.' };
   }
 
   const parsed = Number(trimmed);
@@ -54,20 +54,20 @@ export function parseQuantityInput(rawQty: string): ParseResult<number> {
 export function parseUnitAmountInput(rawUnit: string): ParseResult<number> {
   const trimmed = rawUnit.trim();
   if (trimmed === '') {
-    return { valid: false, error: 'Amount per unit is required.' };
+    return { valid: false, error: 'Enter an amount.' };
   }
 
   if (trimmed.startsWith('-')) {
-    return { valid: false, error: 'Unit amount cannot be negative.' };
+    return { valid: false, error: 'Amount cannot be negative.' };
   }
 
   if (!DECIMAL_PATTERN.test(trimmed)) {
-    return { valid: false, error: 'Enter a valid numeric amount (e.g., 20 or 20.50).' };
+    return { valid: false, error: 'Enter a valid amount.' };
   }
 
   const parsed = Number(trimmed);
   if (!Number.isFinite(parsed) || parsed < 0) {
-    return { valid: false, error: 'Unit amount cannot be negative.' };
+    return { valid: false, error: 'Amount cannot be negative.' };
   }
 
   return { valid: true, value: roundCurrency(parsed) };
@@ -89,7 +89,7 @@ export function validateTransactionInput(input: {
   const errors: { item?: string; qty?: string; unit?: string } = {};
 
   if (trimmedItem.length === 0) {
-    errors.item = 'Item or description is required.';
+    errors.item = 'Enter a description.';
   }
   if (!qtyResult.valid) {
     errors.qty = qtyResult.error;

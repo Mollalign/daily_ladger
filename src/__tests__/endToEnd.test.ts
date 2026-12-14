@@ -455,4 +455,106 @@ describe('Daily Ledger End-to-End QA Scenarios', () => {
 
     await conn.closeAsync();
   });
+
+  it('completes Simple Income/Expense and Itemized Income/Expense flows (Section 50 Tests A-D)', async () => {
+    const conn = new NodeSQLiteTestAdapter(':memory:');
+    await runMigrations(conn);
+    const repo = createLedgerRepository(async () => conn);
+    const today = new Date(2026, 11, 14);
+    const todayISO = formatLocalDateISO(today);
+
+    // TEST A — Simple Income (Coffee, Amount 100 -> qty=1, unit=100, total=100)
+    const testA = validateTransactionInput({
+      type: 'INCOME',
+      item: 'Coffee',
+      qty: '1',
+      unit: '100',
+    });
+    expect(testA).toEqual({
+      valid: true,
+      data: { type: 'INCOME', item: 'Coffee', qty: 1, unit: 100, total: 100 },
+    });
+    if (testA.valid) {
+      const savedA = await repo.createEntry({ date: todayISO, ...testA.data });
+      expect(savedA.qty).toBe(1);
+      expect(savedA.unit).toBe(100);
+      expect(savedA.total).toBe(100);
+    }
+
+    // TEST B — Simple Expense (Transport, Amount 50 -> qty=1, unit=50, total=50)
+    const testB = validateTransactionInput({
+      type: 'EXPENSE',
+      item: 'Transport',
+      qty: '1',
+      unit: '50',
+    });
+    expect(testB).toEqual({
+      valid: true,
+      data: { type: 'EXPENSE', item: 'Transport', qty: 1, unit: 50, total: 50 },
+    });
+    if (testB.valid) {
+      const savedB = await repo.createEntry({ date: todayISO, ...testB.data });
+      expect(savedB.qty).toBe(1);
+      expect(savedB.unit).toBe(50);
+      expect(savedB.total).toBe(50);
+    }
+
+    expect(await repo.getTodayTotals(today)).toEqual({
+      income: 100,
+      expense: 50,
+      net: 50,
+    });
+
+    // TEST C — Itemized Income (Coffee, qty=5, unit=20 -> total=100)
+    const testC = validateTransactionInput({
+      type: 'INCOME',
+      item: 'Coffee',
+      qty: '5',
+      unit: '20',
+    });
+    expect(testC).toEqual({
+      valid: true,
+      data: { type: 'INCOME', item: 'Coffee', qty: 5, unit: 20, total: 100 },
+    });
+    if (testC.valid) {
+      const savedC = await repo.createEntry({ date: todayISO, ...testC.data });
+      expect(savedC.qty).toBe(5);
+      expect(savedC.unit).toBe(20);
+      expect(savedC.total).toBe(100);
+    }
+
+    // TEST D — Itemized Expense (Boxes, qty=3, unit=15 -> total=45)
+    const testD = validateTransactionInput({
+      type: 'EXPENSE',
+      item: 'Boxes',
+      qty: '3',
+      unit: '15',
+    });
+    expect(testD).toEqual({
+      valid: true,
+      data: { type: 'EXPENSE', item: 'Boxes', qty: 3, unit: 15, total: 45 },
+    });
+    if (testD.valid) {
+      const savedD = await repo.createEntry({ date: todayISO, ...testD.data });
+      expect(savedD.qty).toBe(3);
+      expect(savedD.unit).toBe(15);
+      expect(savedD.total).toBe(45);
+    }
+
+    expect(await repo.getTodayTotals(today)).toEqual({
+      income: 200,
+      expense: 95,
+      net: 105,
+    });
+    expect(await repo.getMonthTotals(today)).toEqual({
+      income: 200,
+      expense: 95,
+      profitOrLoss: 105,
+      status: 'PROFIT',
+      displayAmount: 105,
+      periodLabel: 'MONTH SO FAR',
+    });
+
+    await conn.closeAsync();
+  });
 });

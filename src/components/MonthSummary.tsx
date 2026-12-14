@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
-import { colors, radius, spacing, typography } from '@/src/theme';
+import { radius, spacing, typography, useTheme, type ThemePalette } from '@/src/theme';
 import type { MonthTotals } from '@/src/types/ledger';
 import { formatCurrency } from '@/src/utils/currency';
 import { FinancialMetric } from './FinancialMetric';
@@ -15,6 +15,9 @@ interface MonthSummaryProps {
 }
 
 export function MonthSummary({ totals, currency = DEFAULT_CURRENCY }: MonthSummaryProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const isProfit = totals.status === 'PROFIT';
   const statusAccent = isProfit ? colors.profit : colors.loss;
   const statusBg = isProfit ? colors.profitSoft : colors.lossSoft;
@@ -70,51 +73,53 @@ export function MonthSummary({ totals, currency = DEFAULT_CURRENCY }: MonthSumma
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    padding: spacing.md,
-    marginBottom: spacing.md,
-    gap: spacing.sm,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  eyebrow: {
-    ...typography.sectionEyebrow,
-    color: colors.primary,
-  },
-  metricsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  resultCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-  },
-  statusGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  statusLabel: {
-    ...typography.caption,
-    fontWeight: '700',
-    letterSpacing: 0.7,
-  },
-  resultAmount: {
-    ...typography.heroAmount,
-    fontSize: 22,
-    lineHeight: 28,
-    flexShrink: 1,
-    textAlign: 'right',
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    card: {
+      padding: spacing.md,
+      marginBottom: spacing.md,
+      gap: spacing.sm,
+    },
+    headerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    eyebrow: {
+      ...typography.sectionEyebrow,
+      color: colors.primary,
+    },
+    metricsRow: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    resultCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.md,
+    },
+    statusGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    statusLabel: {
+      ...typography.caption,
+      fontWeight: '700',
+      letterSpacing: 0.7,
+    },
+    resultAmount: {
+      ...typography.heroAmount,
+      fontSize: 22,
+      lineHeight: 28,
+      flexShrink: 1,
+      textAlign: 'right',
+    },
+  });
+}

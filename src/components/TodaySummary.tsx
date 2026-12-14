@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
-import { colors, radius, spacing, typography } from '@/src/theme';
+import { radius, spacing, typography, useTheme, type ThemePalette } from '@/src/theme';
 import type { TodayTotals } from '@/src/types/ledger';
 import { formatCurrency } from '@/src/utils/currency';
 import { formatShortMonthDay } from '@/src/utils/date';
@@ -20,6 +20,9 @@ export function TodaySummary({
   currentDate,
   currency = DEFAULT_CURRENCY,
 }: TodaySummaryProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const isNegative = totals.net < 0;
   const isPositive = totals.net > 0;
   const netColor = isNegative ? colors.expense : isPositive ? colors.income : colors.textPrimary;
@@ -79,53 +82,55 @@ export function TodaySummary({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    padding: spacing.md,
-    marginBottom: spacing.md,
-    gap: spacing.sm,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  eyebrow: {
-    ...typography.sectionEyebrow,
-    color: colors.primary,
-  },
-  datePill: {
-    ...typography.micro,
-    color: colors.textSecondary,
-  },
-  netHero: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-  },
-  netLabelGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  netLabel: {
-    ...typography.subheading,
-    color: colors.textPrimary,
-  },
-  netAmount: {
-    ...typography.display,
-    fontSize: 24,
-    lineHeight: 30,
-    flexShrink: 1,
-    textAlign: 'right',
-  },
-  metricsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    card: {
+      padding: spacing.md,
+      marginBottom: spacing.md,
+      gap: spacing.sm,
+    },
+    headerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    eyebrow: {
+      ...typography.sectionEyebrow,
+      color: colors.primary,
+    },
+    datePill: {
+      ...typography.micro,
+      color: colors.textSecondary,
+    },
+    netHero: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.md,
+    },
+    netLabelGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    netLabel: {
+      ...typography.subheading,
+      color: colors.textPrimary,
+    },
+    netAmount: {
+      ...typography.display,
+      fontSize: 24,
+      lineHeight: 30,
+      flexShrink: 1,
+      textAlign: 'right',
+    },
+    metricsRow: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+  });
+}

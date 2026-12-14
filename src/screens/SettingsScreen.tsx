@@ -1,24 +1,52 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Modal, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '@/src/components/AppHeader';
 import { FeedbackBanner } from '@/src/components/FeedbackBanner';
 import { PrimaryButton } from '@/src/components/PrimaryButton';
 import { SecondaryButton } from '@/src/components/SecondaryButton';
+import { SegmentedControl, type SegmentedOption } from '@/src/components/SegmentedControl';
 import { StatusBadge } from '@/src/components/StatusBadge';
 import { SummaryCard } from '@/src/components/SummaryCard';
 import { SUPPORTED_CURRENCIES, type CurrencyConfig } from '@/src/constants/currency';
 import { useLedgerContext } from '@/src/providers/LedgerProvider';
-import { colors, radius, spacing, touchTarget, typography } from '@/src/theme';
+import {
+  radius,
+  spacing,
+  touchTarget,
+  typography,
+  useTheme,
+  type ThemeMode,
+  type ThemePalette,
+} from '@/src/theme';
+
+const APPEARANCE_OPTIONS: readonly SegmentedOption<ThemeMode>[] = [
+  {
+    value: 'light',
+    label: 'Light',
+    iconName: 'sunny-outline',
+    tone: 'neutral',
+    accessibilityLabel: 'Light mode',
+  },
+  {
+    value: 'dark',
+    label: 'Dark',
+    iconName: 'moon-outline',
+    tone: 'neutral',
+    accessibilityLabel: 'Dark mode',
+  },
+];
 
 interface InfoRowProps {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   value: string;
+  colors: ThemePalette;
+  styles: ReturnType<typeof createStyles>;
 }
 
-function InfoRow({ icon, label, value }: InfoRowProps) {
+function InfoRow({ icon, label, value, colors, styles }: InfoRowProps) {
   return (
     <View style={styles.row} accessible accessibilityLabel={`${label}: ${value}`}>
       <View style={styles.rowLeft}>
@@ -37,6 +65,8 @@ interface ActionRowProps {
   title: string;
   subtitle: string;
   onPress: () => void;
+  colors: ThemePalette;
+  styles: ReturnType<typeof createStyles>;
   tone?: 'default' | 'destructive';
   disabled?: boolean;
 }
@@ -46,6 +76,8 @@ function ActionRow({
   title,
   subtitle,
   onPress,
+  colors,
+  styles,
   tone = 'default',
   disabled = false,
 }: ActionRowProps) {
@@ -80,11 +112,16 @@ function ActionRow({
 }
 
 export function SettingsScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const {
     currency,
+    themeMode,
     totalEntryCount,
     isClearing,
     changeCurrency,
+    changeThemeMode,
     exportLedgerCsv,
     clearAllTransactions,
     feedback,
@@ -126,7 +163,7 @@ export function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <AppHeader title="Settings" subtitle="Currency, backup & preferences" />
+      <AppHeader title="Settings" subtitle="Appearance, currency & backup" />
 
       <ScrollView
         style={styles.scrollView}
@@ -159,6 +196,17 @@ export function SettingsScreen() {
             </View>
           </View>
         </SummaryCard>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>APPEARANCE</Text>
+          <SummaryCard style={styles.appearanceCard}>
+            <SegmentedControl
+              options={APPEARANCE_OPTIONS}
+              value={themeMode}
+              onChange={(nextMode) => void changeThemeMode(nextMode)}
+            />
+          </SummaryCard>
+        </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>CURRENCY</Text>
@@ -225,6 +273,8 @@ export function SettingsScreen() {
                   : 'Add transactions first to export'
               }
               onPress={() => void handleExport()}
+              colors={colors}
+              styles={styles}
               disabled={isExporting}
             />
             <View style={styles.divider} />
@@ -238,6 +288,8 @@ export function SettingsScreen() {
               }
               tone="destructive"
               onPress={() => setIsClearConfirmVisible(true)}
+              colors={colors}
+              styles={styles}
               disabled={totalEntryCount === 0 || isClearing}
             />
           </SummaryCard>
@@ -246,11 +298,21 @@ export function SettingsScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>ABOUT</Text>
           <SummaryCard style={styles.groupCard}>
-            <InfoRow icon="server-outline" label="Storage" value="Offline SQLite" />
+            <InfoRow
+              icon="server-outline"
+              label="Storage"
+              value="Offline SQLite"
+              colors={colors}
+              styles={styles}
+            />
             <View style={styles.divider} />
-            <InfoRow icon="sunny-outline" label="Appearance" value="Light Theme" />
-            <View style={styles.divider} />
-            <InfoRow icon="information-circle-outline" label="Version" value="1.0.0" />
+            <InfoRow
+              icon="information-circle-outline"
+              label="Version"
+              value="1.0.0"
+              colors={colors}
+              styles={styles}
+            />
           </SummaryCard>
         </View>
       </ScrollView>
@@ -276,7 +338,7 @@ export function SettingsScreen() {
             <Text style={styles.dialogMessage}>
               This will permanently delete all {totalEntryCount}{' '}
               {totalEntryCount === 1 ? 'transaction' : 'transactions'} from your device. Your
-              currency preference will be kept.
+              currency and theme preferences will be kept.
             </Text>
             <View style={styles.dialogActions}>
               <View style={styles.dialogActionSlot}>
@@ -302,254 +364,259 @@ export function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.surface,
-  },
-  scrollView: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  scrollContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xxl,
-    gap: spacing.lg,
-  },
-  heroCard: {
-    gap: spacing.md,
-  },
-  heroTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  heroBrand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    flex: 1,
-  },
-  heroIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
-    borderWidth: 1,
-    borderColor: colors.primaryBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroTitle: {
-    ...typography.heading,
-    color: colors.textPrimary,
-  },
-  heroSubtitle: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  heroStats: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  statPill: {
-    flex: 1,
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    gap: 2,
-  },
-  statLabel: {
-    ...typography.micro,
-    color: colors.textMuted,
-  },
-  statValue: {
-    ...typography.subheading,
-    color: colors.textPrimary,
-  },
-  section: {
-    gap: spacing.sm,
-  },
-  sectionLabel: {
-    ...typography.sectionEyebrow,
-    color: colors.textSecondary,
-    paddingHorizontal: spacing.xs,
-  },
-  currencyGrid: {
-    gap: spacing.sm,
-  },
-  currencyRowPair: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  currencyCard: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    gap: spacing.xs,
-  },
-  currencyCardSelected: {
-    backgroundColor: colors.primarySoft,
-    borderColor: colors.primary,
-    borderWidth: 1.5,
-  },
-  currencyCardTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.xs,
-  },
-  symbolBadge: {
-    minWidth: 40,
-    height: 28,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  symbolBadgeSelected: {
-    backgroundColor: colors.surface,
-    borderColor: colors.primaryBorder,
-  },
-  symbolText: {
-    ...typography.micro,
-    fontWeight: '700',
-    color: colors.textSecondary,
-  },
-  symbolTextSelected: {
-    color: colors.primary,
-  },
-  currencyName: {
-    ...typography.caption,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  currencyNameSelected: {
-    color: colors.primary,
-  },
-  currencyCode: {
-    ...typography.micro,
-    color: colors.textMuted,
-  },
-  groupCard: {
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.lg,
-  },
-  actionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    minHeight: touchTarget.minHeight + 8,
-    paddingVertical: spacing.sm,
-    gap: spacing.md,
-  },
-  disabledRow: {
-    opacity: 0.5,
-  },
-  actionLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    flex: 1,
-  },
-  actionTextGroup: {
-    flex: 1,
-    gap: 2,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    minHeight: 52,
-    gap: spacing.md,
-  },
-  rowLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  rowIconBox: {
-    width: 34,
-    height: 34,
-    borderRadius: radius.sm,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowLabel: {
-    ...typography.body,
-    color: colors.textPrimary,
-    fontWeight: '500',
-  },
-  rowSubtitle: {
-    ...typography.caption,
-    color: colors.textMuted,
-  },
-  rowValue: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    fontSize: 14,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: colors.overlay,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.xl,
-  },
-  dialog: {
-    width: '100%',
-    maxWidth: 360,
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.xl,
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  dialogIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.pill,
-    backgroundColor: colors.expenseSoft,
-    borderWidth: 1,
-    borderColor: colors.expenseBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dialogTitle: {
-    ...typography.heading,
-    color: colors.textPrimary,
-    textAlign: 'center',
-  },
-  dialogMessage: {
-    ...typography.body,
-    fontSize: 14,
-    color: colors.textSecondary,
-    textAlign: 'center',
-  },
-  dialogActions: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    width: '100%',
-    marginTop: spacing.xs,
-  },
-  dialogActionSlot: {
-    flex: 1,
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.surface,
+    },
+    scrollView: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollContent: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.lg,
+      paddingBottom: spacing.xxl,
+      gap: spacing.lg,
+    },
+    heroCard: {
+      gap: spacing.md,
+    },
+    heroTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+    },
+    heroBrand: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      flex: 1,
+    },
+    heroIcon: {
+      width: 44,
+      height: 44,
+      borderRadius: radius.md,
+      backgroundColor: colors.primarySoft,
+      borderWidth: 1,
+      borderColor: colors.primaryBorder,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    heroTitle: {
+      ...typography.heading,
+      color: colors.textPrimary,
+    },
+    heroSubtitle: {
+      ...typography.caption,
+      color: colors.textSecondary,
+      marginTop: 2,
+    },
+    heroStats: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    statPill: {
+      flex: 1,
+      backgroundColor: colors.surfaceMuted,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      gap: 2,
+    },
+    statLabel: {
+      ...typography.micro,
+      color: colors.textMuted,
+    },
+    statValue: {
+      ...typography.subheading,
+      color: colors.textPrimary,
+    },
+    section: {
+      gap: spacing.sm,
+    },
+    sectionLabel: {
+      ...typography.sectionEyebrow,
+      color: colors.textSecondary,
+      paddingHorizontal: spacing.xs,
+    },
+    appearanceCard: {
+      padding: spacing.sm,
+    },
+    currencyGrid: {
+      gap: spacing.sm,
+    },
+    currencyRowPair: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    currencyCard: {
+      flex: 1,
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.md,
+      gap: spacing.xs,
+    },
+    currencyCardSelected: {
+      backgroundColor: colors.primarySoft,
+      borderColor: colors.primary,
+      borderWidth: 1.5,
+    },
+    currencyCardTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: spacing.xs,
+    },
+    symbolBadge: {
+      minWidth: 40,
+      height: 28,
+      paddingHorizontal: spacing.sm,
+      borderRadius: radius.sm,
+      backgroundColor: colors.surfaceMuted,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    symbolBadgeSelected: {
+      backgroundColor: colors.surface,
+      borderColor: colors.primaryBorder,
+    },
+    symbolText: {
+      ...typography.micro,
+      fontWeight: '700',
+      color: colors.textSecondary,
+    },
+    symbolTextSelected: {
+      color: colors.primary,
+    },
+    currencyName: {
+      ...typography.caption,
+      fontWeight: '600',
+      color: colors.textPrimary,
+    },
+    currencyNameSelected: {
+      color: colors.primary,
+    },
+    currencyCode: {
+      ...typography.micro,
+      color: colors.textMuted,
+    },
+    groupCard: {
+      paddingVertical: spacing.xs,
+      paddingHorizontal: spacing.lg,
+    },
+    actionRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      minHeight: touchTarget.minHeight + 8,
+      paddingVertical: spacing.sm,
+      gap: spacing.md,
+    },
+    disabledRow: {
+      opacity: 0.5,
+    },
+    actionLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      flex: 1,
+    },
+    actionTextGroup: {
+      flex: 1,
+      gap: 2,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      minHeight: 52,
+      gap: spacing.md,
+    },
+    rowLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    rowIconBox: {
+      width: 34,
+      height: 34,
+      borderRadius: radius.sm,
+      backgroundColor: colors.primarySoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    rowLabel: {
+      ...typography.body,
+      color: colors.textPrimary,
+      fontWeight: '500',
+    },
+    rowSubtitle: {
+      ...typography.caption,
+      color: colors.textMuted,
+    },
+    rowValue: {
+      ...typography.caption,
+      color: colors.textSecondary,
+      fontSize: 14,
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.border,
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: colors.overlay,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: spacing.xl,
+    },
+    dialog: {
+      width: '100%',
+      maxWidth: 360,
+      backgroundColor: colors.surface,
+      borderRadius: radius.xl,
+      padding: spacing.xl,
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    dialogIcon: {
+      width: 48,
+      height: 48,
+      borderRadius: radius.pill,
+      backgroundColor: colors.expenseSoft,
+      borderWidth: 1,
+      borderColor: colors.expenseBorder,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    dialogTitle: {
+      ...typography.heading,
+      color: colors.textPrimary,
+      textAlign: 'center',
+    },
+    dialogMessage: {
+      ...typography.body,
+      fontSize: 14,
+      color: colors.textSecondary,
+      textAlign: 'center',
+    },
+    dialogActions: {
+      flexDirection: 'row',
+      gap: spacing.md,
+      width: '100%',
+      marginTop: spacing.xs,
+    },
+    dialogActionSlot: {
+      flex: 1,
+    },
+  });
+}

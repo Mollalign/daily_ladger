@@ -15,10 +15,14 @@ import {
   getCurrencyCode,
   getEntriesForMonth,
   getMonthTotals,
+  getThemeMode,
   getTodayTotals,
   getTotalEntryCount,
   setCurrencyCode,
+  setThemeMode,
 } from '@/src/database/ledgerRepository';
+import { DEFAULT_THEME_MODE, resolveThemeMode, type ThemeMode } from '@/src/theme';
+import { loadOnboardingCompleted, markOnboardingCompleted } from '@/src/storage/onboardingStorage';
 import type { FeedbackMessage, TransactionFormErrors, TransactionType } from '@/src/types/ledger';
 import { validateTransactionInput } from '@/src/utils/calculations';
 import { formatLocalDateISO } from '@/src/utils/date';
@@ -43,6 +47,9 @@ export function useLedger() {
   const [initError, setInitError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<FeedbackMessage | null>(null);
   const [currency, setCurrency] = useState<CurrencyConfig>(DEFAULT_CURRENCY);
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(DEFAULT_THEME_MODE);
+  const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
+  const [isCompletingOnboarding, setIsCompletingOnboarding] = useState(false);
   const [totalEntryCount, setTotalEntryCount] = useState(0);
 
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -78,14 +85,23 @@ export function useLedger() {
 
   const loadLedgerState = useCallback(async () => {
     const now = new Date();
-    const [monthEntries, nextTodayTotals, nextMonthTotals, savedCurrencyCode, allCount] =
-      await Promise.all([
-        getEntriesForMonth(now),
-        getTodayTotals(now),
-        getMonthTotals(now),
-        getCurrencyCode(),
-        getTotalEntryCount(),
-      ]);
+    const [
+      monthEntries,
+      nextTodayTotals,
+      nextMonthTotals,
+      savedCurrencyCode,
+      savedThemeMode,
+      onboardingCompleted,
+      allCount,
+    ] = await Promise.all([
+      getEntriesForMonth(now),
+      getTodayTotals(now),
+      getMonthTotals(now),
+      getCurrencyCode(),
+      getThemeMode(),
+      loadOnboardingCompleted(),
+      getTotalEntryCount(),
+    ]);
 
     if (!isMountedRef.current) {
       return;
@@ -94,6 +110,8 @@ export function useLedger() {
     setEntries(monthEntries);
     applyTotals(nextTodayTotals, nextMonthTotals, now);
     setCurrency(getCurrencyConfig(savedCurrencyCode));
+    setThemeModeState(resolveThemeMode(savedThemeMode));
+    setHasCompletedOnboarding(onboardingCompleted);
     setTotalEntryCount(allCount);
   }, [applyTotals, setEntries]);
 
@@ -102,10 +120,11 @@ export function useLedger() {
       await initializeDatabase();
       await loadLedgerState();
     } catch (error) {
+      if (typeof __DEV__ !== 'undefined' && __DEV__) {
+        console.error('[DailyLedger] Startup initialization error:', error);
+      }
       if (isMountedRef.current) {
-        const message =
-          error instanceof Error ? error.message : 'Unable to open the local ledger database.';
-        setInitError(message);
+        setInitError('Unable to start Daily Ledger. Please try again.');
       }
     } finally {
       if (isMountedRef.current) {
@@ -203,7 +222,7 @@ export function useLedger() {
 
         await loadLedgerState();
         const label = validation.data.type === 'INCOME' ? 'Income' : 'Expense';
-        showFeedback('success', `${label} saved successfully.`);
+        showFeedback('success', `${label} added`);
         return { ok: true };
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Could not save transaction.';
@@ -262,6 +281,25 @@ export function useLedger() {
     [showFeedback]
   );
 
+  const changeThemeMode = useCallback(
+    async (mode: ThemeMode) => {
+      const nextMode = resolveThemeMode(mode);
+      try {
+        await setThemeMode(nextMode);
+        if (isMountedRef.current) {
+          setThemeModeState(nextMode);
+          showFeedback('success', nextMode === 'dark' ? 'Dark mode enabled' : 'Light mode enabled');
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Could not update appearance.';
+        if (isMountedRef.current) {
+          showFeedback('error', message);
+        }
+      }
+    },
+    [showFeedback]
+  );
+
   const exportLedgerCsv = useCallback(async (): Promise<string | null> => {
     try {
       const allEntries = await getAllEntries();
@@ -309,6 +347,30 @@ export function useLedger() {
     }
   }, [isClearing, loadLedgerState, showFeedback]);
 
+  const completeOnboarding = useCallback(async () => {
+    if (isCompletingOnboarding) {
+      return;
+    }
+    setIsCompletingOnboarding(true);
+    try {
+      await markOnboardingCompleted();
+      if (isMountedRef.current) {
+        setHasCompletedOnboarding(true);
+      }
+    } catch (error) {
+      if (typeof __DEV__ !== 'undefined' && __DEV__) {
+        console.error('[DailyLedger] Failed to save onboarding state:', error);
+      }
+      if (isMountedRef.current) {
+        showFeedback('error', 'Could not save setup preference. Please try again.');
+      }
+    } finally {
+      if (isMountedRef.current) {
+        setIsCompletingOnboarding(false);
+      }
+    }
+  }, [isCompletingOnboarding, showFeedback]);
+
   return {
     currentDate,
     entries,
@@ -316,6 +378,9 @@ export function useLedger() {
     todayTotals,
     monthTotals,
     currency,
+    themeMode,
+    hasCompletedOnboarding,
+    isCompletingOnboarding,
     isInitializing,
     isRefreshing,
     isSaving,
@@ -325,10 +390,12 @@ export function useLedger() {
     entryToDelete,
     feedback,
     retryInit,
+    completeOnboarding,
     refresh,
     refreshIfDateChanged,
     addTransaction,
     changeCurrency,
+    changeThemeMode,
     exportLedgerCsv,
     clearAllTransactions,
     requestDelete,

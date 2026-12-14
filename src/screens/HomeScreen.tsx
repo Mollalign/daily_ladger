@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AddTransactionBar } from '@/src/components/AddTransactionBar';
@@ -12,13 +12,16 @@ import { StatusBadge } from '@/src/components/StatusBadge';
 import { TodaySummary } from '@/src/components/TodaySummary';
 import { TransactionRow } from '@/src/components/TransactionRow';
 import { useLedgerContext } from '@/src/providers/LedgerProvider';
-import { colors, spacing } from '@/src/theme';
+import { spacing, useTheme, type ThemePalette } from '@/src/theme';
 import { formatDashboardDate } from '@/src/utils/date';
 
 const RECENT_PREVIEW_LIMIT = 5;
 
 export function HomeScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const {
     currentDate,
     entries,
@@ -106,18 +109,20 @@ export function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.surface,
-  },
-  scrollView: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  scrollContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xxl,
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.surface,
+    },
+    scrollView: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollContent: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.lg,
+      paddingBottom: spacing.xxl,
+    },
+  });
+}

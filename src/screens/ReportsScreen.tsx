@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '@/src/components/AppHeader';
@@ -7,11 +7,14 @@ import { FinancialMetric } from '@/src/components/FinancialMetric';
 import { StatusBadge } from '@/src/components/StatusBadge';
 import { SummaryCard } from '@/src/components/SummaryCard';
 import { useLedgerContext } from '@/src/providers/LedgerProvider';
-import { colors, radius, spacing, typography } from '@/src/theme';
+import { radius, spacing, typography, useTheme, type ThemePalette } from '@/src/theme';
 import { formatCurrency } from '@/src/utils/currency';
 import { formatMonthYear } from '@/src/utils/date';
 
 export function ReportsScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const { currentDate, entries, monthTotals, todayTotals, currency, isRefreshing, refresh } =
     useLedgerContext();
 
@@ -165,108 +168,110 @@ export function ReportsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.surface,
-  },
-  scrollView: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  scrollContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xxl,
-    gap: spacing.md,
-  },
-  card: {
-    gap: spacing.md,
-  },
-  cardHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  eyebrow: {
-    ...typography.sectionEyebrow,
-    color: colors.primary,
-  },
-  heroResult: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-  },
-  heroLabel: {
-    ...typography.subheading,
-    color: colors.textPrimary,
-    textTransform: 'capitalize',
-  },
-  heroValue: {
-    ...typography.display,
-    fontSize: 24,
-    lineHeight: 30,
-    flexShrink: 1,
-    textAlign: 'right',
-  },
-  metricsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  barBlock: {
-    gap: spacing.xs,
-  },
-  barLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  barLabel: {
-    ...typography.caption,
-    color: colors.textSecondary,
-  },
-  barAmount: {
-    ...typography.subheading,
-    flexShrink: 1,
-    textAlign: 'right',
-  },
-  barTrack: {
-    height: 8,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
-  },
-  barFill: {
-    height: '100%',
-    borderRadius: radius.pill,
-  },
-  snapshotRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  snapshotLabel: {
-    ...typography.body,
-    color: colors.textSecondary,
-  },
-  snapshotValue: {
-    ...typography.metricAmount,
-    color: colors.textPrimary,
-    flexShrink: 1,
-    textAlign: 'right',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.surface,
+    },
+    scrollView: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollContent: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.lg,
+      paddingBottom: spacing.xxl,
+      gap: spacing.md,
+    },
+    card: {
+      gap: spacing.md,
+    },
+    cardHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    eyebrow: {
+      ...typography.sectionEyebrow,
+      color: colors.primary,
+    },
+    heroResult: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.md,
+    },
+    heroLabel: {
+      ...typography.subheading,
+      color: colors.textPrimary,
+      textTransform: 'capitalize',
+    },
+    heroValue: {
+      ...typography.display,
+      fontSize: 24,
+      lineHeight: 30,
+      flexShrink: 1,
+      textAlign: 'right',
+    },
+    metricsRow: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    barBlock: {
+      gap: spacing.xs,
+    },
+    barLabelRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+    },
+    barLabel: {
+      ...typography.caption,
+      color: colors.textSecondary,
+    },
+    barAmount: {
+      ...typography.subheading,
+      flexShrink: 1,
+      textAlign: 'right',
+    },
+    barTrack: {
+      height: 8,
+      borderRadius: radius.pill,
+      backgroundColor: colors.surfaceMuted,
+      borderWidth: 1,
+      borderColor: colors.border,
+      overflow: 'hidden',
+    },
+    barFill: {
+      height: '100%',
+      borderRadius: radius.pill,
+    },
+    snapshotRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+    },
+    snapshotLabel: {
+      ...typography.body,
+      color: colors.textSecondary,
+    },
+    snapshotValue: {
+      ...typography.metricAmount,
+      color: colors.textPrimary,
+      flexShrink: 1,
+      textAlign: 'right',
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.border,
+    },
+  });
+}

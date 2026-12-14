@@ -1,9 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius, shadows, spacing, touchTarget, typography } from '@/src/theme';
+import {
+  radius,
+  shadows,
+  spacing,
+  touchTarget,
+  typography,
+  useTheme,
+  type ThemePalette,
+} from '@/src/theme';
 
 interface TabMeta {
   active: keyof typeof Ionicons.glyphMap;
@@ -24,6 +32,8 @@ const TAB_META: Record<string, TabMeta | undefined> = {
 
 export function BottomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const bottomInset = Math.max(insets.bottom, spacing.sm);
 
   return (
@@ -89,34 +99,36 @@ export function BottomTabBar({ state, descriptors, navigation }: BottomTabBarPro
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: spacing.sm,
-    paddingHorizontal: spacing.xs,
-    ...shadows.tabBar,
-  },
-  tabItem: {
-    flex: 1,
-    minHeight: touchTarget.minHeight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    paddingVertical: spacing.xs,
-  },
-  tabLabel: {
-    ...typography.micro,
-    fontSize: 11,
-  },
-  activeIndicator: {
-    width: 16,
-    height: 3,
-    borderRadius: radius.pill,
-    marginTop: 2,
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    container: {
+      width: '100%',
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      paddingTop: spacing.sm,
+      paddingHorizontal: spacing.xs,
+      ...shadows.tabBar,
+    },
+    tabItem: {
+      flex: 1,
+      minHeight: touchTarget.minHeight,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 2,
+      paddingVertical: spacing.xs,
+    },
+    tabLabel: {
+      ...typography.micro,
+      fontSize: 11,
+    },
+    activeIndicator: {
+      width: 16,
+      height: 3,
+      borderRadius: radius.pill,
+      marginTop: 2,
+    },
+  });
+}

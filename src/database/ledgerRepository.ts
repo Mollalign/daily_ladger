@@ -18,3 +18,7 @@ export const getIncomeTotal = defaultRepository.getIncomeTotal;
 export const getExpenseTotal = defaultRepository.getExpenseTotal;
 export const getCurrencyCode = defaultRepository.getCurrencyCode;
 export const setCurrencyCode = defaultRepository.setCurrencyCode;
+export const getThemeMode = defaultRepository.getThemeMode;
+export const setThemeMode = defaultRepository.setThemeMode;
+export const getHasCompletedOnboarding = defaultRepository.getHasCompletedOnboarding;
+export const setHasCompletedOnboarding = defaultRepository.setHasCompletedOnboarding;

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '@/src/theme';
+import { radius, spacing, typography, useTheme, type ThemePalette } from '@/src/theme';
 
 export type StatusBadgeTone = 'income' | 'expense' | 'neutral' | 'warning';
 
@@ -12,28 +12,18 @@ interface StatusBadgeProps {
   accessibilityLabel?: string;
 }
 
-const TONE_PALETTE: Record<StatusBadgeTone, { text: string; bg: string; border: string }> = {
-  income: {
-    text: colors.income,
-    bg: colors.incomeSoft,
-    border: colors.incomeBorder,
-  },
-  expense: {
-    text: colors.expense,
-    bg: colors.expenseSoft,
-    border: colors.expenseBorder,
-  },
-  neutral: {
-    text: colors.primary,
-    bg: colors.primarySoft,
-    border: colors.primaryBorder,
-  },
-  warning: {
-    text: colors.warning,
-    bg: colors.warningSoft,
-    border: colors.warningSoft,
-  },
-};
+function getTonePalette(colors: ThemePalette, tone: StatusBadgeTone) {
+  switch (tone) {
+    case 'income':
+      return { text: colors.income, bg: colors.incomeSoft, border: colors.incomeBorder };
+    case 'expense':
+      return { text: colors.expense, bg: colors.expenseSoft, border: colors.expenseBorder };
+    case 'warning':
+      return { text: colors.warning, bg: colors.warningSoft, border: colors.warningSoft };
+    default:
+      return { text: colors.primary, bg: colors.primarySoft, border: colors.primaryBorder };
+  }
+}
 
 export function StatusBadge({
   label,
@@ -41,7 +31,8 @@ export function StatusBadge({
   iconName,
   accessibilityLabel,
 }: StatusBadgeProps) {
-  const palette = TONE_PALETTE[tone];
+  const { colors } = useTheme();
+  const palette = getTonePalette(colors, tone);
 
   return (
     <View

@@ -98,7 +98,7 @@ describe('Daily Ledger business calculations & validation', () => {
 
     expect(result.valid).toBe(false);
     if (!result.valid) {
-      expect(result.errors.item).toBe('Item or description is required.');
+      expect(result.errors.item).toBe('Enter a description.');
     }
   });
 

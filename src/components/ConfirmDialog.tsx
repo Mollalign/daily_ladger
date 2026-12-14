@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
-import { colors, radius, spacing, typography } from '@/src/theme';
+import { radius, spacing, typography, useTheme, type ThemePalette } from '@/src/theme';
 import type { LedgerEntry } from '@/src/types/ledger';
 import { formatAmountNumber, formatCurrency } from '@/src/utils/currency';
 import { formatActivityDate } from '@/src/utils/date';
@@ -24,6 +24,9 @@ export function ConfirmDialog({
   onCancel,
   onConfirm,
 }: ConfirmDialogProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const visible = entry !== null;
   const isIncome = entry?.type === 'INCOME';
   const signedPrefix = isIncome ? '+' : '-';
@@ -33,6 +36,7 @@ export function ConfirmDialog({
     <Modal
       visible={visible}
       transparent
+      statusBarTranslucent
       animationType="fade"
       onRequestClose={() => {
         if (!isDeleting) {
@@ -92,72 +96,74 @@ export function ConfirmDialog({
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: colors.overlay,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.xl,
-  },
-  dialog: {
-    width: '100%',
-    maxWidth: 360,
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.xl,
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  iconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.pill,
-    backgroundColor: colors.expenseSoft,
-    borderWidth: 1,
-    borderColor: colors.expenseBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    ...typography.heading,
-    color: colors.textPrimary,
-    textAlign: 'center',
-  },
-  previewBox: {
-    width: '100%',
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  previewItem: {
-    ...typography.subheading,
-    color: colors.textPrimary,
-    textAlign: 'center',
-  },
-  previewTotal: {
-    ...typography.metricAmount,
-  },
-  previewMeta: {
-    ...typography.caption,
-    color: colors.textSecondary,
-  },
-  warningText: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    textAlign: 'center',
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    width: '100%',
-    marginTop: spacing.xs,
-  },
-  actionSlot: {
-    flex: 1,
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    overlay: {
+      flex: 1,
+      backgroundColor: colors.overlay,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: spacing.xl,
+    },
+    dialog: {
+      width: '100%',
+      maxWidth: 360,
+      backgroundColor: colors.surface,
+      borderRadius: radius.xl,
+      padding: spacing.xl,
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    iconCircle: {
+      width: 48,
+      height: 48,
+      borderRadius: radius.pill,
+      backgroundColor: colors.expenseSoft,
+      borderWidth: 1,
+      borderColor: colors.expenseBorder,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    title: {
+      ...typography.heading,
+      color: colors.textPrimary,
+      textAlign: 'center',
+    },
+    previewBox: {
+      width: '100%',
+      backgroundColor: colors.surfaceMuted,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.md,
+      alignItems: 'center',
+      gap: spacing.xs,
+    },
+    previewItem: {
+      ...typography.subheading,
+      color: colors.textPrimary,
+      textAlign: 'center',
+    },
+    previewTotal: {
+      ...typography.metricAmount,
+    },
+    previewMeta: {
+      ...typography.caption,
+      color: colors.textSecondary,
+    },
+    warningText: {
+      ...typography.caption,
+      color: colors.textSecondary,
+      textAlign: 'center',
+    },
+    actionsRow: {
+      flexDirection: 'row',
+      gap: spacing.md,
+      width: '100%',
+      marginTop: spacing.xs,
+    },
+    actionSlot: {
+      flex: 1,
+    },
+  });
+}

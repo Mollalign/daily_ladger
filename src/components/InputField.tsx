@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { forwardRef, useState } from 'react';
+import React, { forwardRef, useMemo, useState } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { colors, radius, spacing, touchTarget, typography } from '@/src/theme';
+import { radius, spacing, touchTarget, typography, useTheme, type ThemePalette } from '@/src/theme';
 
 interface InputFieldProps extends TextInputProps {
   label: string;
@@ -12,6 +12,8 @@ interface InputFieldProps extends TextInputProps {
 
 export const InputField = forwardRef<TextInput, InputFieldProps>(
   ({ label, helperText, error, prefix, style, onFocus, onBlur, ...rest }, ref) => {
+    const { colors } = useTheme();
+    const styles = useMemo(() => createStyles(colors), [colors]);
     const [isFocused, setIsFocused] = useState(false);
 
     const borderColor = error ? colors.expense : isFocused ? colors.primary : colors.border;
@@ -59,48 +61,50 @@ export const InputField = forwardRef<TextInput, InputFieldProps>(
 
 InputField.displayName = 'InputField';
 
-const styles = StyleSheet.create({
-  container: {
-    gap: spacing.xs,
-  },
-  label: {
-    ...typography.caption,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  helperText: {
-    ...typography.micro,
-    color: colors.textMuted,
-    fontWeight: '400',
-  },
-  inputShell: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: touchTarget.minHeight,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-  },
-  prefix: {
-    ...typography.subheading,
-    color: colors.textSecondary,
-  },
-  input: {
-    ...typography.body,
-    color: colors.textPrimary,
-    flex: 1,
-    paddingVertical: spacing.sm,
-  },
-  errorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    marginTop: 2,
-  },
-  errorText: {
-    ...typography.caption,
-    color: colors.expense,
-    flex: 1,
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    container: {
+      gap: spacing.xs,
+    },
+    label: {
+      ...typography.caption,
+      fontWeight: '600',
+      color: colors.textPrimary,
+    },
+    helperText: {
+      ...typography.micro,
+      color: colors.textMuted,
+      fontWeight: '400',
+    },
+    inputShell: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      minHeight: touchTarget.minHeight,
+      borderRadius: radius.md,
+      borderWidth: 1.5,
+      paddingHorizontal: spacing.md,
+      gap: spacing.sm,
+    },
+    prefix: {
+      ...typography.subheading,
+      color: colors.textSecondary,
+    },
+    input: {
+      ...typography.body,
+      color: colors.textPrimary,
+      flex: 1,
+      paddingVertical: spacing.sm,
+    },
+    errorRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+      marginTop: 2,
+    },
+    errorText: {
+      ...typography.caption,
+      color: colors.expense,
+      flex: 1,
+    },
+  });
+}

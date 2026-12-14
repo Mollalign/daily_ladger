@@ -2,11 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
 import {
   FlatList,
-  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
   TextInput,
+  TouchableOpacity,
   View,
   type ListRenderItemInfo,
 } from 'react-native';
@@ -18,7 +18,7 @@ import { FeedbackBanner } from '@/src/components/FeedbackBanner';
 import { SegmentedControl, type SegmentedOption } from '@/src/components/SegmentedControl';
 import { TransactionRow } from '@/src/components/TransactionRow';
 import { useLedgerContext } from '@/src/providers/LedgerProvider';
-import { colors, radius, spacing, typography } from '@/src/theme';
+import { radius, spacing, typography, useTheme, type ThemePalette } from '@/src/theme';
 import type { LedgerEntry, TransactionType } from '@/src/types/ledger';
 
 type TypeFilter = 'ALL' | TransactionType;
@@ -40,6 +40,9 @@ const FILTER_OPTIONS: readonly SegmentedOption<TypeFilter>[] = [
 ];
 
 export function TransactionsScreen() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const {
     currentDate,
     entries,
@@ -102,13 +105,14 @@ export function TransactionsScreen() {
             accessibilityLabel="Search current month transactions"
           />
           {searchQuery.length > 0 ? (
-            <Pressable
+            <TouchableOpacity
+              activeOpacity={0.7}
               onPress={() => setSearchQuery('')}
               hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel="Clear search">
               <Ionicons name="close-circle" size={18} color={colors.textMuted} />
-            </Pressable>
+            </TouchableOpacity>
           ) : null}
         </View>
 
@@ -163,48 +167,50 @@ export function TransactionsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.surface,
-  },
-  controlsSection: {
-    backgroundColor: colors.background,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.sm,
-    gap: spacing.sm,
-  },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.md,
-    minHeight: 44,
-  },
-  searchInput: {
-    ...typography.body,
-    color: colors.textPrimary,
-    flex: 1,
-    paddingVertical: spacing.xs,
-  },
-  list: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  listContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xxl,
-    flexGrow: 1,
-  },
-  hintText: {
-    ...typography.caption,
-    color: colors.textMuted,
-    marginBottom: spacing.sm,
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.surface,
+    },
+    controlsSection: {
+      backgroundColor: colors.background,
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.sm,
+      gap: spacing.sm,
+    },
+    searchBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      backgroundColor: colors.surface,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: spacing.md,
+      minHeight: 44,
+    },
+    searchInput: {
+      ...typography.body,
+      color: colors.textPrimary,
+      flex: 1,
+      paddingVertical: spacing.xs,
+    },
+    list: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    listContent: {
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.sm,
+      paddingBottom: spacing.xxl,
+      flexGrow: 1,
+    },
+    hintText: {
+      ...typography.caption,
+      color: colors.textMuted,
+      marginBottom: spacing.sm,
+    },
+  });
+}

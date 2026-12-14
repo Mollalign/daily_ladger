@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { colors, spacing } from '@/src/theme';
+import { spacing, useTheme, type ThemePalette } from '@/src/theme';
 import { PrimaryButton } from './PrimaryButton';
 
 interface AddTransactionBarProps {
@@ -8,6 +8,9 @@ interface AddTransactionBarProps {
 }
 
 export function AddTransactionBar({ onPress }: AddTransactionBarProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View style={styles.container}>
       <PrimaryButton
@@ -21,13 +24,15 @@ export function AddTransactionBar({ onPress }: AddTransactionBarProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    container: {
+      width: '100%',
+      backgroundColor: colors.surface,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.md,
+    },
+  });
+}

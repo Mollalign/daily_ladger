@@ -1,5 +1,12 @@
 import { getCurrencyConfig, type SupportedCurrencyCode } from '@/src/constants/currency';
-import { CURRENCY_SETTING_KEY, ENTRIES_TABLE, SETTINGS_TABLE } from '@/src/constants/database';
+import {
+  CURRENCY_SETTING_KEY,
+  ENTRIES_TABLE,
+  ONBOARDING_COMPLETED_SETTING_KEY,
+  SETTINGS_TABLE,
+  THEME_SETTING_KEY,
+} from '@/src/constants/database';
+import { resolveThemeMode, type ThemeMode } from '@/src/theme/colors';
 import type {
   CreateEntryInput,
   LedgerEntry,
@@ -53,6 +60,10 @@ export interface LedgerRepository {
   getExpenseTotal(startDate: string, endDate: string): Promise<number>;
   getCurrencyCode(): Promise<SupportedCurrencyCode>;
   setCurrencyCode(code: SupportedCurrencyCode): Promise<void>;
+  getThemeMode(): Promise<ThemeMode>;
+  setThemeMode(mode: ThemeMode): Promise<void>;
+  getHasCompletedOnboarding(): Promise<boolean>;
+  setHasCompletedOnboarding(completed: boolean): Promise<void>;
 }
 
 function mapRowToEntry(row: EntryRow): LedgerEntry {
@@ -303,6 +314,66 @@ export function createLedgerRepository(getDb: () => Promise<SQLiteExecutor>): Le
     }
   }
 
+  async function getThemeMode(): Promise<ThemeMode> {
+    try {
+      const db = await getDb();
+      const row = await db.getFirstAsync<SettingValueRow>(
+        `SELECT value FROM ${SETTINGS_TABLE} WHERE key = ?;`,
+        [THEME_SETTING_KEY]
+      );
+      return resolveThemeMode(row?.value);
+    } catch (error) {
+      logDevDatabaseError('getThemeMode', error);
+      throw new Error('Could not load theme preference.');
+    }
+  }
+
+  async function setThemeMode(mode: ThemeMode): Promise<void> {
+    const validMode = resolveThemeMode(mode);
+    try {
+      const db = await getDb();
+      await db.runAsync(
+        `INSERT INTO ${SETTINGS_TABLE} (key, value)
+         VALUES (?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value;`,
+        [THEME_SETTING_KEY, validMode]
+      );
+    } catch (error) {
+      logDevDatabaseError('setThemeMode', error);
+      throw new Error('Could not save theme preference.');
+    }
+  }
+
+  async function getHasCompletedOnboarding(): Promise<boolean> {
+    try {
+      const db = await getDb();
+      const row = await db.getFirstAsync<SettingValueRow>(
+        `SELECT value FROM ${SETTINGS_TABLE} WHERE key = ?;`,
+        [ONBOARDING_COMPLETED_SETTING_KEY]
+      );
+      return row?.value === 'true';
+    } catch (error) {
+      logDevDatabaseError('getHasCompletedOnboarding', error);
+      throw new Error('Could not load onboarding preference.');
+    }
+  }
+
+  async function setHasCompletedOnboarding(completed: boolean): Promise<void> {
+    const serializedValue = completed ? 'true' : 'false';
+    try {
+      const db = await getDb();
+      await db.runAsync(
+        `INSERT INTO ${SETTINGS_TABLE} (key, value)
+         VALUES (?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value;`,
+        [ONBOARDING_COMPLETED_SETTING_KEY, serializedValue]
+      );
+    } catch (error) {
+      logDevDatabaseError('setHasCompletedOnboarding', error);
+      throw new Error('Could not save onboarding preference.');
+    }
+  }
+
   return {
     createEntry,
     deleteEntry,
@@ -319,5 +390,9 @@ export function createLedgerRepository(getDb: () => Promise<SQLiteExecutor>): Le
       getTotalByType('EXPENSE', startDate, endDate),
     getCurrencyCode,
     setCurrencyCode,
+    getThemeMode,
+    setThemeMode,
+    getHasCompletedOnboarding,
+    setHasCompletedOnboarding,
   };
 }

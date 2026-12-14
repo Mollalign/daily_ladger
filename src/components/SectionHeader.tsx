@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '@/src/theme';
+import { spacing, typography, useTheme, type ThemePalette } from '@/src/theme';
 
 interface SectionHeaderProps {
   title: string;
@@ -11,6 +11,9 @@ interface SectionHeaderProps {
 }
 
 export function SectionHeader({ title, meta, actionLabel, onActionPress }: SectionHeaderProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View style={styles.container}>
       <View style={styles.left}>
@@ -35,40 +38,42 @@ export function SectionHeader({ title, meta, actionLabel, onActionPress }: Secti
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-    marginBottom: spacing.sm,
-  },
-  left: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: spacing.sm,
-  },
-  title: {
-    ...typography.heading,
-    color: colors.textPrimary,
-  },
-  meta: {
-    ...typography.caption,
-    color: colors.textMuted,
-  },
-  actionButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    paddingVertical: spacing.xs,
-  },
-  actionPressed: {
-    opacity: 0.7,
-  },
-  actionText: {
-    ...typography.caption,
-    fontWeight: '600',
-    color: colors.primary,
-  },
-});
+function createStyles(colors: ThemePalette) {
+  return StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+      marginBottom: spacing.sm,
+    },
+    left: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      gap: spacing.sm,
+    },
+    title: {
+      ...typography.heading,
+      color: colors.textPrimary,
+    },
+    meta: {
+      ...typography.caption,
+      color: colors.textMuted,
+    },
+    actionButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 2,
+      paddingVertical: spacing.xs,
+    },
+    actionPressed: {
+      opacity: 0.7,
+    },
+    actionText: {
+      ...typography.caption,
+      fontWeight: '600',
+      color: colors.primary,
+    },
+  });
+}

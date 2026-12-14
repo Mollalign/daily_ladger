@@ -4,6 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createLedgerRepository, type LedgerRepository } from '@/src/database/repositoryFactory';
 import { runMigrations } from '@/src/database/migrations';
+import { createOnboardingStorage } from '@/src/storage/onboardingFactory';
 import { NodeSQLiteTestAdapter } from './sqliteTestAdapter';
 
 describe('Ledger SQLite Repository', () => {
@@ -215,6 +216,8 @@ describe('Ledger SQLite Repository', () => {
         total: 45,
       });
       await firstRepo.setCurrencyCode('EUR');
+      await firstRepo.setThemeMode('dark');
+      await firstRepo.setHasCompletedOnboarding(true);
       await firstConnection.closeAsync();
 
       const secondConnection = new NodeSQLiteTestAdapter(dbFile);
@@ -226,6 +229,8 @@ describe('Ledger SQLite Repository', () => {
       expect(entries[0].item).toBe('Persisted Coffee');
       expect(entries[0].total).toBe(45);
       expect(await secondRepo.getCurrencyCode()).toBe('EUR');
+      expect(await secondRepo.getThemeMode()).toBe('dark');
+      expect(await secondRepo.getHasCompletedOnboarding()).toBe(true);
 
       await secondConnection.closeAsync();
     } finally {
@@ -270,5 +275,43 @@ describe('Ledger SQLite Repository', () => {
     expect(await repo.getTotalEntryCount()).toBe(0);
     expect(await repo.getAllEntries()).toEqual([]);
     expect(await repo.getCurrencyCode()).toBe('USD');
+  });
+
+  it('defaults theme preference to light mode and persists switching to dark mode', async () => {
+    expect(await repo.getThemeMode()).toBe('light');
+
+    await repo.setThemeMode('dark');
+    expect(await repo.getThemeMode()).toBe('dark');
+
+    await repo.setThemeMode('light');
+    expect(await repo.getThemeMode()).toBe('light');
+  });
+
+  it('defaults onboarding completion to false, persists completion across clearAllEntries, and resets cleanly', async () => {
+    const onboarding = createOnboardingStorage(repo);
+
+    expect(await onboarding.loadOnboardingCompleted()).toBe(false);
+
+    await onboarding.markOnboardingCompleted();
+    expect(await onboarding.loadOnboardingCompleted()).toBe(true);
+
+    await repo.createEntry({
+      date: '2026-12-14',
+      type: 'INCOME',
+      item: 'Post-onboarding sale',
+      qty: 2,
+      unit: 50,
+      total: 100,
+    });
+    expect(await repo.getTotalEntryCount()).toBe(1);
+
+    // Clearing ledger records must not clear the onboarding preference.
+    await repo.clearAllEntries();
+    expect(await repo.getTotalEntryCount()).toBe(0);
+    expect(await onboarding.loadOnboardingCompleted()).toBe(true);
+
+    // Dev reset brings back first-install onboarding.
+    await onboarding.resetOnboarding();
+    expect(await onboarding.loadOnboardingCompleted()).toBe(false);
   });
 });
