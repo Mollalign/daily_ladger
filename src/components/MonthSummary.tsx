@@ -2,9 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
-import { colors, radius, shadows, spacing, typography } from '@/src/theme';
+import { colors, radius, spacing, typography } from '@/src/theme';
 import type { MonthTotals } from '@/src/types/ledger';
 import { formatCurrency } from '@/src/utils/currency';
+import { FinancialMetric } from './FinancialMetric';
+import { StatusBadge } from './StatusBadge';
 import { SummaryCard } from './SummaryCard';
 
 interface MonthSummaryProps {
@@ -19,34 +21,28 @@ export function MonthSummary({ totals, currency = DEFAULT_CURRENCY }: MonthSumma
   const statusBorder = isProfit ? colors.profitBorder : colors.lossBorder;
   const statusIcon: keyof typeof Ionicons.glyphMap = isProfit ? 'trending-up' : 'trending-down';
   const formattedResult = formatCurrency(totals.displayAmount, currency);
+  const signedPrefix = isProfit ? (totals.displayAmount > 0 ? '+' : '') : '-';
   const isMonthEnd = totals.periodLabel === 'MONTH-END SUMMARY';
 
   return (
-    <View style={styles.sectionCard}>
+    <SummaryCard style={styles.card}>
       <View style={styles.headerRow}>
-        <View style={styles.eyebrowRow}>
-          <Ionicons name="calendar-outline" size={14} color={colors.primary} />
-          <Text style={styles.eyebrow}>{totals.periodLabel}</Text>
-        </View>
-        {isMonthEnd ? (
-          <View style={styles.monthEndTag}>
-            <Text style={styles.monthEndTagText}>Final Day</Text>
-          </View>
-        ) : null}
+        <Text style={styles.eyebrow}>{totals.periodLabel}</Text>
+        {isMonthEnd ? <StatusBadge label="Final Day" tone="warning" /> : null}
       </View>
 
       <View style={styles.metricsRow}>
-        <SummaryCard
+        <FinancialMetric
           label="Income"
           amount={totals.income}
-          variant="income"
+          tone="income"
           iconName="arrow-up"
           currency={currency}
         />
-        <SummaryCard
+        <FinancialMetric
           label="Expense"
           amount={totals.expense}
-          variant="expense"
+          tone="expense"
           iconName="arrow-down"
           currency={currency}
         />
@@ -56,33 +52,29 @@ export function MonthSummary({ totals, currency = DEFAULT_CURRENCY }: MonthSumma
         style={[styles.resultCard, { backgroundColor: statusBg, borderColor: statusBorder }]}
         accessible
         accessibilityLabel={`${totals.periodLabel} ${totals.status}: ${formattedResult}`}>
-        <View style={[styles.statusBadge, { backgroundColor: statusAccent }]}>
-          <Ionicons name={statusIcon} size={14} color={colors.textOnAccent} />
-          <Text style={styles.statusBadgeText}>{totals.status}</Text>
+        <View style={styles.statusGroup}>
+          <Ionicons name={statusIcon} size={18} color={statusAccent} />
+          <Text style={[styles.statusLabel, { color: statusAccent }]}>{totals.status}</Text>
         </View>
 
         <Text
           style={[styles.resultAmount, { color: statusAccent }]}
           numberOfLines={1}
           adjustsFontSizeToFit
-          minimumFontScale={0.75}>
+          minimumFontScale={0.7}>
+          {signedPrefix}
           {formattedResult}
         </Text>
       </View>
-    </View>
+    </SummaryCard>
   );
 }
 
 const styles = StyleSheet.create({
-  sectionCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+  card: {
     padding: spacing.md,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
     gap: spacing.sm,
-    ...shadows.card,
   },
   headerRow: {
     flexDirection: 'row',
@@ -90,25 +82,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
-  eyebrowRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    flex: 1,
-  },
   eyebrow: {
     ...typography.sectionEyebrow,
     color: colors.primary,
-  },
-  monthEndTag: {
-    backgroundColor: colors.warningSoft,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radius.pill,
-  },
-  monthEndTagText: {
-    ...typography.micro,
-    color: colors.warning,
   },
   metricsRow: {
     flexDirection: 'row',
@@ -118,25 +94,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 2,
-    gap: spacing.md,
+    paddingVertical: spacing.md,
   },
-  statusBadge: {
+  statusGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.pill,
+    gap: spacing.sm,
   },
-  statusBadgeText: {
+  statusLabel: {
     ...typography.caption,
-    color: colors.textOnAccent,
     fontWeight: '700',
-    letterSpacing: 0.6,
+    letterSpacing: 0.7,
   },
   resultAmount: {
     ...typography.heroAmount,

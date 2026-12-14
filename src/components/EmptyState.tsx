@@ -1,55 +1,49 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, shadows, spacing, touchTarget, typography } from '@/src/theme';
+import { StyleSheet, Text, View } from 'react-native';
+import { colors, radius, spacing, typography } from '@/src/theme';
+import { SecondaryButton } from './SecondaryButton';
+import { SummaryCard } from './SummaryCard';
 
 interface EmptyStateProps {
-  onAddPress?: () => void;
-  compact?: boolean;
+  title?: string;
+  subtitle?: string;
+  actionLabel?: string;
+  onActionPress?: () => void;
 }
 
-export function EmptyState({ onAddPress, compact = false }: EmptyStateProps) {
+export function EmptyState({
+  title = 'No transactions yet',
+  subtitle = 'Start tracking your income and expenses today.',
+  actionLabel,
+  onActionPress,
+}: EmptyStateProps) {
   return (
-    <View style={[styles.container, compact && styles.containerCompact]}>
+    <SummaryCard style={styles.card}>
       <View style={styles.iconCircle} accessibilityElementsHidden>
-        <Ionicons name="receipt-outline" size={24} color={colors.primary} />
+        <Ionicons name="book-outline" size={24} color={colors.primary} />
       </View>
-      <Text style={styles.title}>No transactions yet</Text>
-      <Text style={styles.subtitle}>
-        Tap + Add Transaction below to record your first income or expense.
-      </Text>
-      {onAddPress ? (
-        <Pressable
-          onPress={onAddPress}
-          style={({ pressed }) => [styles.ctaButton, pressed && styles.ctaButtonPressed]}
-          accessibilityRole="button"
-          accessibilityLabel="Add transaction">
-          <Ionicons name="add" size={18} color={colors.textOnAccent} />
-          <Text style={styles.ctaText}>Add Transaction</Text>
-        </Pressable>
+      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.subtitle}>{subtitle}</Text>
+      {actionLabel && onActionPress ? (
+        <View style={styles.actionWrapper}>
+          <SecondaryButton label={actionLabel} onPress={onActionPress} />
+        </View>
       ) : null}
-    </View>
+    </SummaryCard>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingVertical: spacing.xl,
-    paddingHorizontal: spacing.lg,
+  card: {
     alignItems: 'center',
-    ...shadows.card,
-  },
-  containerCompact: {
     paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.lg,
   },
   iconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.pill,
+    width: 44,
+    height: 44,
+    borderRadius: radius.lg,
     backgroundColor: colors.primarySoft,
     borderWidth: 1,
     borderColor: colors.primaryBorder,
@@ -59,7 +53,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.heading,
-    fontSize: 17,
+    fontSize: 16,
     color: colors.textPrimary,
     textAlign: 'center',
   },
@@ -70,22 +64,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: spacing.xs,
   },
-  ctaButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    minHeight: touchTarget.minHeight,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radius.md,
-    backgroundColor: colors.primary,
+  actionWrapper: {
     marginTop: spacing.md,
-  },
-  ctaButtonPressed: {
-    backgroundColor: colors.primaryPressed,
-  },
-  ctaText: {
-    ...typography.subheading,
-    color: colors.textOnAccent,
   },
 });

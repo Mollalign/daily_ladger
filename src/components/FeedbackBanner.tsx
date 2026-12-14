@@ -22,14 +22,14 @@ export function FeedbackBanner({ feedback, onDismiss }: FeedbackBannerProps) {
       accessible
       accessibilityRole="alert"
       accessibilityLiveRegion="polite">
-      <Ionicons name={iconName} size={20} color={accent} />
+      <Ionicons name={iconName} size={18} color={accent} />
       <Text style={[styles.message, { color: accent }]}>{feedback.message}</Text>
       <Pressable
         onPress={onDismiss}
         hitSlop={10}
         accessibilityRole="button"
         accessibilityLabel="Dismiss notification">
-        <Ionicons name="close" size={18} color={accent} />
+        <Ionicons name="close" size={16} color={accent} />
       </Pressable>
     </View>
   );
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.sm + 2,
     marginBottom: spacing.md,
   },
   message: {

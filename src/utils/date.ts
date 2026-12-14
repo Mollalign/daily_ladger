@@ -142,3 +142,52 @@ export function formatEntryDateLong(isoDate: string): string {
 
   return `${monthName} ${day}, ${year}`;
 }
+
+/**
+ * Formats a YYYY-MM-DD date as "Today", "Yesterday", or "Dec 14, 2026" for activity rows.
+ */
+export function formatActivityDate(isoDate: string, referenceDate: Date = new Date()): string {
+  const todayISO = formatLocalDateISO(referenceDate);
+  if (isoDate === todayISO) {
+    return 'Today';
+  }
+
+  const yesterday = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate() - 1
+  );
+  if (isoDate === formatLocalDateISO(yesterday)) {
+    return 'Yesterday';
+  }
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) {
+    return isoDate;
+  }
+
+  const year = Number(match[1]);
+  const monthIndex = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const monthName = MONTH_SHORT_NAMES[monthIndex];
+
+  if (!monthName || day < 1 || day > 31) {
+    return isoDate;
+  }
+
+  return `${monthName} ${day}, ${year}`;
+}
+
+/**
+ * Formats a Date as "December 2026" for monthly report headers.
+ */
+export function formatMonthYear(date: Date = new Date()): string {
+  return `${MONTH_LONG_NAMES[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+/**
+ * Formats a Date as "Dec 14" for compact card badges.
+ */
+export function formatShortMonthDay(date: Date = new Date()): string {
+  return `${MONTH_SHORT_NAMES[date.getMonth()]} ${date.getDate()}`;
+}

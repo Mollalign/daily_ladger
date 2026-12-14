@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -16,11 +15,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
 import { DEFAULT_QUANTITY } from '@/src/constants/database';
 import type { SaveTransactionResult } from '@/src/hooks/useLedger';
-import { colors, radius, spacing, touchTarget, typography } from '@/src/theme';
+import { colors, radius, spacing, typography } from '@/src/theme';
 import type { TransactionFormErrors, TransactionType } from '@/src/types/ledger';
 import { computeLivePreviewTotal, parseQuantityInput } from '@/src/utils/calculations';
-import { formatAmountNumber, formatCurrency } from '@/src/utils/currency';
-import { TransactionTypeSelector } from './TransactionTypeSelector';
+import { InputField } from './InputField';
+import { PrimaryButton } from './PrimaryButton';
+import { SegmentedControl, type SegmentedOption } from './SegmentedControl';
+import { TotalPreview } from './TotalPreview';
 
 interface TransactionFormProps {
   visible: boolean;
@@ -34,6 +35,23 @@ interface TransactionFormProps {
     unit: string;
   }) => Promise<SaveTransactionResult>;
 }
+
+const TRANSACTION_TYPE_OPTIONS: readonly SegmentedOption<TransactionType>[] = [
+  {
+    value: 'INCOME',
+    label: 'Income',
+    iconName: 'arrow-up-circle',
+    tone: 'income',
+    accessibilityLabel: 'Income transaction type',
+  },
+  {
+    value: 'EXPENSE',
+    label: 'Expense',
+    iconName: 'arrow-down-circle',
+    tone: 'expense',
+    accessibilityLabel: 'Expense transaction type',
+  },
+];
 
 export function TransactionForm({
   visible,
@@ -120,10 +138,10 @@ export function TransactionForm({
               onPress={handleClose}
               disabled={isSaving}
               hitSlop={10}
-              style={styles.closeButton}
+              style={({ pressed }) => [styles.closeButton, pressed && styles.closeButtonPressed]}
               accessibilityRole="button"
               accessibilityLabel="Cancel">
-              <Ionicons name="close" size={22} color={colors.textSecondary} />
+              <Ionicons name="close" size={20} color={colors.textSecondary} />
             </Pressable>
           </View>
 
@@ -131,43 +149,40 @@ export function TransactionForm({
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}>
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Transaction Type</Text>
-              <TransactionTypeSelector value={type} onChange={setType} disabled={isSaving} />
+            <View style={styles.fieldBlock}>
+              <Text style={styles.sectionLabel}>Transaction type</Text>
+              <SegmentedControl
+                options={TRANSACTION_TYPE_OPTIONS}
+                value={type}
+                onChange={setType}
+                disabled={isSaving}
+              />
             </View>
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Item / Description *</Text>
-              <TextInput
-                value={item}
-                onChangeText={(value) => {
-                  setItem(value);
-                  if (errors.item) {
-                    setErrors((prev) => ({ ...prev, item: undefined }));
-                  }
-                }}
-                placeholder={
-                  isIncome ? 'e.g., Coffee, Consulting' : 'e.g., Milk purchase, Supplies'
+            <InputField
+              label="Description *"
+              helperText="What is this transaction for?"
+              value={item}
+              onChangeText={(value) => {
+                setItem(value);
+                if (errors.item) {
+                  setErrors((prev) => ({ ...prev, item: undefined }));
                 }
-                placeholderTextColor={colors.textMuted}
-                style={[styles.input, errors.item ? styles.inputError : null]}
-                editable={!isSaving}
-                returnKeyType="next"
-                onSubmitEditing={() => qtyInputRef.current?.focus()}
-                accessibilityLabel="Item or description"
-              />
-              {errors.item ? (
-                <Text style={styles.errorText} accessibilityLiveRegion="polite">
-                  {errors.item}
-                </Text>
-              ) : null}
-            </View>
+              }}
+              placeholder={isIncome ? 'e.g., Coffee, Consulting' : 'e.g., Milk, Supplies'}
+              editable={!isSaving}
+              returnKeyType="next"
+              onSubmitEditing={() => qtyInputRef.current?.focus()}
+              error={errors.item}
+              accessibilityLabel="Item or description"
+            />
 
             <View style={styles.rowFields}>
-              <View style={[styles.fieldGroup, styles.halfField]}>
-                <Text style={styles.label}>Quantity</Text>
-                <TextInput
+              <View style={styles.halfField}>
+                <InputField
                   ref={qtyInputRef}
+                  label="Quantity"
+                  helperText="Leave blank for 1"
                   value={qty}
                   onChangeText={(value) => {
                     setQty(value);
@@ -176,86 +191,46 @@ export function TransactionForm({
                     }
                   }}
                   placeholder="1"
-                  placeholderTextColor={colors.textMuted}
                   keyboardType="number-pad"
-                  style={[styles.input, errors.qty ? styles.inputError : null]}
                   editable={!isSaving}
                   returnKeyType="next"
                   onSubmitEditing={() => unitInputRef.current?.focus()}
+                  error={errors.qty}
                   accessibilityLabel="Quantity, defaults to 1 if left empty"
                 />
-                <Text style={styles.helperText}>Blank = 1</Text>
-                {errors.qty ? (
-                  <Text style={styles.errorText} accessibilityLiveRegion="polite">
-                    {errors.qty}
-                  </Text>
-                ) : null}
               </View>
 
-              <View style={[styles.fieldGroup, styles.halfField]}>
-                <Text style={styles.label}>Amount per unit *</Text>
-                <View style={[styles.currencyInputWrapper, errors.unit ? styles.inputError : null]}>
-                  <Text style={styles.currencyPrefix}>{currency.symbol}</Text>
-                  <TextInput
-                    ref={unitInputRef}
-                    value={unit}
-                    onChangeText={(value) => {
-                      setUnit(value);
-                      if (errors.unit) {
-                        setErrors((prev) => ({ ...prev, unit: undefined }));
-                      }
-                    }}
-                    placeholder="0.00"
-                    placeholderTextColor={colors.textMuted}
-                    keyboardType="decimal-pad"
-                    style={styles.currencyInput}
-                    editable={!isSaving}
-                    returnKeyType="done"
-                    onSubmitEditing={handleSave}
-                    accessibilityLabel="Amount per unit"
-                  />
-                </View>
-                {errors.unit ? (
-                  <Text style={styles.errorText} accessibilityLiveRegion="polite">
-                    {errors.unit}
-                  </Text>
-                ) : null}
+              <View style={styles.halfField}>
+                <InputField
+                  ref={unitInputRef}
+                  label="Amount per unit *"
+                  helperText="Price per item"
+                  prefix={currency.symbol}
+                  value={unit}
+                  onChangeText={(value) => {
+                    setUnit(value);
+                    if (errors.unit) {
+                      setErrors((prev) => ({ ...prev, unit: undefined }));
+                    }
+                  }}
+                  placeholder="0.00"
+                  keyboardType="decimal-pad"
+                  editable={!isSaving}
+                  returnKeyType="done"
+                  onSubmitEditing={handleSave}
+                  error={errors.unit}
+                  accessibilityLabel="Amount per unit"
+                />
               </View>
             </View>
 
-            <View
-              style={[
-                styles.totalPreviewCard,
-                {
-                  backgroundColor: isIncome ? colors.incomeSoft : colors.expenseSoft,
-                  borderColor: isIncome ? colors.incomeBorder : colors.expenseBorder,
-                },
-              ]}
-              accessible
-              accessibilityLabel={
-                liveTotal !== null
-                  ? `Calculated total: ${formatCurrency(liveTotal, currency)}`
-                  : 'Calculated total: enter amount per unit'
-              }>
-              <View style={styles.totalPreviewLeft}>
-                <Text style={styles.totalPreviewLabel}>Calculated Total</Text>
-                <Text style={styles.totalFormulaText} numberOfLines={1}>
-                  {liveTotal !== null
-                    ? `${previewQty} × ${formatAmountNumber(Number(unit.trim()), currency)}`
-                    : 'Quantity × Unit amount'}
-                </Text>
-              </View>
-              <Text
-                style={[
-                  styles.totalPreviewValue,
-                  { color: isIncome ? colors.income : colors.expense },
-                ]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.65}>
-                {liveTotal !== null ? formatCurrency(liveTotal, currency) : '—'}
-              </Text>
-            </View>
+            <TotalPreview
+              type={type}
+              qty={previewQty}
+              rawUnit={unit}
+              total={liveTotal}
+              currency={currency}
+            />
 
             {submitError ? (
               <Text style={styles.submitErrorText} accessibilityRole="alert">
@@ -263,25 +238,15 @@ export function TransactionForm({
               </Text>
             ) : null}
 
-            <Pressable
-              onPress={handleSave}
-              disabled={isSaving}
-              style={({ pressed }) => [
-                styles.saveButton,
-                pressed && styles.saveButtonPressed,
-                isSaving && styles.saveButtonDisabled,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Save transaction">
-              {isSaving ? (
-                <ActivityIndicator color={colors.textOnAccent} />
-              ) : (
-                <>
-                  <Ionicons name="checkmark-circle-outline" size={20} color={colors.textOnAccent} />
-                  <Text style={styles.saveButtonText}>Save Transaction</Text>
-                </>
-              )}
-            </Pressable>
+            <View style={styles.saveWrapper}>
+              <PrimaryButton
+                label="Save Transaction"
+                iconName="checkmark-circle-outline"
+                onPress={handleSave}
+                loading={isSaving}
+                accessibilityLabel="Save transaction"
+              />
+            </View>
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
@@ -300,41 +265,53 @@ const styles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
+    borderTopLeftRadius: radius.xxl,
+    borderTopRightRadius: radius.xxl,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
-    maxHeight: '88%',
+    maxHeight: '90%',
   },
   sheetHandle: {
     alignSelf: 'center',
-    width: 40,
+    width: 36,
     height: 4,
     borderRadius: radius.pill,
     backgroundColor: colors.borderStrong,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.md,
   },
   sheetHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.md,
+    marginBottom: spacing.lg,
   },
   sheetTitle: {
-    ...typography.heading,
+    ...typography.title,
     fontSize: 20,
     color: colors.textPrimary,
   },
   closeButton: {
-    padding: spacing.xs,
-    borderRadius: radius.pill,
+    width: 36,
+    height: 36,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeButtonPressed: {
+    backgroundColor: colors.border,
   },
   scrollContent: {
     paddingBottom: spacing.sm,
-    gap: spacing.md,
+    gap: spacing.lg,
   },
-  fieldGroup: {
+  fieldBlock: {
     gap: spacing.xs,
+  },
+  sectionLabel: {
+    ...typography.caption,
+    fontWeight: '600',
+    color: colors.textPrimary,
   },
   rowFields: {
     flexDirection: 'row',
@@ -343,103 +320,12 @@ const styles = StyleSheet.create({
   halfField: {
     flex: 1,
   },
-  label: {
-    ...typography.caption,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  input: {
-    ...typography.body,
-    color: colors.textPrimary,
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    minHeight: touchTarget.minHeight,
-    paddingHorizontal: spacing.md,
-  },
-  currencyInputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    minHeight: touchTarget.minHeight,
-    paddingHorizontal: spacing.md,
-    gap: spacing.xs,
-  },
-  currencyPrefix: {
-    ...typography.subheading,
-    color: colors.textSecondary,
-  },
-  currencyInput: {
-    ...typography.body,
-    color: colors.textPrimary,
-    flex: 1,
-    paddingVertical: spacing.sm,
-  },
-  inputError: {
-    borderColor: colors.expense,
-  },
-  helperText: {
-    ...typography.micro,
-    color: colors.textMuted,
-  },
-  errorText: {
-    ...typography.caption,
-    color: colors.expense,
-  },
-  totalPreviewCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    padding: spacing.md,
-    gap: spacing.md,
-  },
-  totalPreviewLeft: {
-    flexShrink: 1,
-  },
-  totalPreviewLabel: {
-    ...typography.subheading,
-    color: colors.textPrimary,
-  },
-  totalFormulaText: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  totalPreviewValue: {
-    ...typography.heroAmount,
-    flexShrink: 1,
-    textAlign: 'right',
-  },
   submitErrorText: {
     ...typography.caption,
     color: colors.expense,
     textAlign: 'center',
   },
-  saveButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    minHeight: touchTarget.minHeight + 4,
-    borderRadius: radius.md,
-    backgroundColor: colors.primary,
+  saveWrapper: {
     marginTop: spacing.xs,
-  },
-  saveButtonPressed: {
-    backgroundColor: colors.primaryPressed,
-  },
-  saveButtonDisabled: {
-    opacity: 0.7,
-  },
-  saveButtonText: {
-    ...typography.subheading,
-    color: colors.textOnAccent,
-    fontSize: 16,
   },
 });

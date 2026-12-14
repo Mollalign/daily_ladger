@@ -148,19 +148,26 @@ src/
     useLedger.ts              # Orchestration, AppState refresh, save/delete, feedback
   components/
     AddTransactionBar.tsx     # Persistent docked "+ Add Transaction" bar above tabs
-    DashboardHeader.tsx       # Fixed top app header with title, date, offline indicator
-    ScreenHeader.tsx          # Consistent fixed screen header for secondary tabs
-    SummaryCard.tsx           # Reusable income/expense metric tile
-    TodaySummary.tsx          # Today's income, expense, and net card
-    MonthSummary.tsx          # Month so far / Month-end summary & profit/loss card
-    TransactionCard.tsx       # Entry card with long-press & accessible delete action
-    TransactionTypeSelector.tsx # Accessible segmented Income / Expense selector
-    TransactionForm.tsx       # Keyboard-aware modal form with live total calculation
-    DeleteConfirmation.tsx    # Confirmation modal ("Delete this record?")
-    EmptyState.tsx            # Friendly empty-month state
-    FeedbackBanner.tsx        # Success/error toast banner
-    LoadingView.tsx           # Initialization loading indicator
+    AppHeader.tsx             # Unified top header with brand icon and status slot
+    BottomTabBar.tsx          # Safe-area-aware bottom tab navigation bar
+    ConfirmDialog.tsx         # Deletion confirmation dialog
+    EmptyState.tsx            # Calm empty state card
     ErrorStateView.tsx        # Database error recovery screen
+    FeedbackBanner.tsx        # Subtle success/error feedback banner
+    FinancialMetric.tsx       # Income/Expense metric tile
+    InputField.tsx            # Labeled input with focus, prefix, and error states
+    LoadingView.tsx           # Initialization loading indicator
+    MonthSummary.tsx          # Month so far / Month-end summary & profit/loss card
+    PrimaryButton.tsx         # Primary CTA button
+    SecondaryButton.tsx       # Secondary outlined button
+    SectionHeader.tsx         # Section title with meta and optional action link
+    SegmentedControl.tsx      # Segmented selector for type and transaction filters
+    StatusBadge.tsx           # Semantic status pill badge
+    SummaryCard.tsx           # Shared card surface container
+    TodaySummary.tsx          # Today's net hero and income/expense metrics
+    TotalPreview.tsx          # Live calculated total preview card
+    TransactionForm.tsx       # Keyboard-aware bottom sheet transaction form
+    TransactionRow.tsx        # Compact fintech activity row with delete action
   screens/
     HomeScreen.tsx            # Dashboard screen (Header + ScrollView summaries & recent entries)
     TransactionsScreen.tsx    # Full current-month FlatList history screen

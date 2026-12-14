@@ -2,23 +2,34 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScreenHeader } from '@/src/components/ScreenHeader';
+import { AppHeader } from '@/src/components/AppHeader';
+import { FinancialMetric } from '@/src/components/FinancialMetric';
+import { StatusBadge } from '@/src/components/StatusBadge';
+import { SummaryCard } from '@/src/components/SummaryCard';
 import { useLedgerContext } from '@/src/providers/LedgerProvider';
-import { colors, radius, shadows, spacing, typography } from '@/src/theme';
+import { colors, radius, spacing, typography } from '@/src/theme';
 import { formatCurrency } from '@/src/utils/currency';
+import { formatMonthYear } from '@/src/utils/date';
 
 export function ReportsScreen() {
-  const { entries, monthTotals, todayTotals, currency, isRefreshing, refresh } = useLedgerContext();
+  const { currentDate, entries, monthTotals, todayTotals, currency, isRefreshing, refresh } =
+    useLedgerContext();
 
   const isProfit = monthTotals.status === 'PROFIT';
   const resultColor = isProfit ? colors.profit : colors.loss;
   const resultBg = isProfit ? colors.profitSoft : colors.lossSoft;
   const resultBorder = isProfit ? colors.profitBorder : colors.lossBorder;
-  const netColor = todayTotals.net >= 0 ? colors.income : colors.expense;
+  const signedPrefix = isProfit ? (monthTotals.displayAmount > 0 ? '+' : '') : '-';
+  const netColor =
+    todayTotals.net < 0 ? colors.expense : todayTotals.net > 0 ? colors.income : colors.textPrimary;
+
+  const maxAmount = Math.max(monthTotals.income, monthTotals.expense, 1);
+  const incomeRatio = Math.round((monthTotals.income / maxAmount) * 100);
+  const expenseRatio = Math.round((monthTotals.expense / maxAmount) * 100);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScreenHeader title="Reports" subtitle="Current month financial overview" />
+      <AppHeader title="Monthly Report" subtitle={formatMonthYear(currentDate)} />
 
       <ScrollView
         style={styles.scrollView}
@@ -32,86 +43,123 @@ export function ReportsScreen() {
             colors={[colors.primary]}
           />
         }>
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <Ionicons name="calendar-outline" size={16} color={colors.primary} />
+        <SummaryCard style={styles.card}>
+          <View style={styles.cardHeaderRow}>
             <Text style={styles.eyebrow}>{monthTotals.periodLabel}</Text>
-          </View>
-
-          <View style={styles.metricRow}>
-            <View style={styles.metricLabelGroup}>
-              <View style={[styles.dot, { backgroundColor: colors.income }]} />
-              <Text style={styles.metricLabel}>Income</Text>
-            </View>
-            <Text
-              style={[styles.metricValue, { color: colors.income }]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.7}>
-              {formatCurrency(monthTotals.income, currency)}
-            </Text>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.metricRow}>
-            <View style={styles.metricLabelGroup}>
-              <View style={[styles.dot, { backgroundColor: colors.expense }]} />
-              <Text style={styles.metricLabel}>Expenses</Text>
-            </View>
-            <Text
-              style={[styles.metricValue, { color: colors.expense }]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.7}>
-              {formatCurrency(monthTotals.expense, currency)}
-            </Text>
+            <StatusBadge
+              label={monthTotals.status}
+              tone={isProfit ? 'income' : 'expense'}
+              iconName={isProfit ? 'trending-up' : 'trending-down'}
+            />
           </View>
 
           <View
-            style={[styles.resultBanner, { backgroundColor: resultBg, borderColor: resultBorder }]}>
-            <View style={styles.resultLabelGroup}>
-              <Ionicons
-                name={isProfit ? 'trending-up' : 'trending-down'}
-                size={18}
-                color={resultColor}
-              />
-              <Text style={[styles.resultTitle, { color: resultColor }]}>{monthTotals.status}</Text>
-            </View>
+            style={[styles.heroResult, { backgroundColor: resultBg, borderColor: resultBorder }]}>
+            <Text style={styles.heroLabel}>Net {monthTotals.status.toLowerCase()}</Text>
             <Text
-              style={[styles.resultValue, { color: resultColor }]}
+              style={[styles.heroValue, { color: resultColor }]}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.7}>
+              {signedPrefix}
               {formatCurrency(monthTotals.displayAmount, currency)}
             </Text>
           </View>
-        </View>
 
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <Ionicons name="stats-chart-outline" size={16} color={colors.primary} />
-            <Text style={styles.eyebrow}>ACTIVITY SNAPSHOT</Text>
+          <View style={styles.metricsRow}>
+            <FinancialMetric
+              label="Income"
+              amount={monthTotals.income}
+              tone="income"
+              iconName="arrow-up"
+              currency={currency}
+            />
+            <FinancialMetric
+              label="Expenses"
+              amount={monthTotals.expense}
+              tone="expense"
+              iconName="arrow-down"
+              currency={currency}
+            />
+          </View>
+        </SummaryCard>
+
+        <SummaryCard style={styles.card}>
+          <Text style={styles.eyebrow}>INCOME VS EXPENSE</Text>
+
+          <View style={styles.barBlock}>
+            <View style={styles.barLabelRow}>
+              <Text style={styles.barLabel}>Income</Text>
+              <Text
+                style={[styles.barAmount, { color: colors.income }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}>
+                {formatCurrency(monthTotals.income, currency)}
+              </Text>
+            </View>
+            <View style={styles.barTrack}>
+              <View
+                style={[
+                  styles.barFill,
+                  {
+                    width: `${monthTotals.income > 0 ? Math.max(incomeRatio, 4) : 0}%`,
+                    backgroundColor: colors.income,
+                  },
+                ]}
+              />
+            </View>
           </View>
 
-          <View style={styles.metricRow}>
-            <Text style={styles.metricLabel}>Transactions This Month</Text>
-            <Text style={styles.metricValue}>{entries.length}</Text>
+          <View style={styles.barBlock}>
+            <View style={styles.barLabelRow}>
+              <Text style={styles.barLabel}>Expenses</Text>
+              <Text
+                style={[styles.barAmount, { color: colors.expense }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}>
+                {formatCurrency(monthTotals.expense, currency)}
+              </Text>
+            </View>
+            <View style={styles.barTrack}>
+              <View
+                style={[
+                  styles.barFill,
+                  {
+                    width: `${monthTotals.expense > 0 ? Math.max(expenseRatio, 4) : 0}%`,
+                    backgroundColor: colors.expense,
+                  },
+                ]}
+              />
+            </View>
+          </View>
+        </SummaryCard>
+
+        <SummaryCard style={styles.card}>
+          <View style={styles.cardHeaderRow}>
+            <Text style={styles.eyebrow}>ACTIVITY SNAPSHOT</Text>
+            <Ionicons name="stats-chart-outline" size={16} color={colors.primary} />
+          </View>
+
+          <View style={styles.snapshotRow}>
+            <Text style={styles.snapshotLabel}>Transactions this month</Text>
+            <Text style={styles.snapshotValue}>{entries.length}</Text>
           </View>
 
           <View style={styles.divider} />
 
-          <View style={styles.metricRow}>
-            <Text style={styles.metricLabel}>Today&apos;s Net</Text>
+          <View style={styles.snapshotRow}>
+            <Text style={styles.snapshotLabel}>Today&apos;s Net</Text>
             <Text
-              style={[styles.metricValue, { color: netColor }]}
+              style={[styles.snapshotValue, { color: netColor }]}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.7}>
               {formatCurrency(todayTotals.net, currency)}
             </Text>
           </View>
-        </View>
+        </SummaryCard>
       </ScrollView>
     </SafeAreaView>
   );
@@ -128,60 +176,24 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
+    paddingTop: spacing.lg,
     paddingBottom: spacing.xxl,
     gap: spacing.md,
   },
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
     gap: spacing.md,
-    ...shadows.card,
   },
-  cardHeader: {
+  cardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    justifyContent: 'space-between',
+    gap: spacing.sm,
   },
   eyebrow: {
     ...typography.sectionEyebrow,
     color: colors.primary,
   },
-  metricRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  metricLabelGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: radius.pill,
-  },
-  metricLabel: {
-    ...typography.body,
-    color: colors.textSecondary,
-    fontWeight: '500',
-  },
-  metricValue: {
-    ...typography.metricAmount,
-    color: colors.textPrimary,
-    flexShrink: 1,
-    textAlign: 'right',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-  },
-  resultBanner: {
+  heroResult: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -190,23 +202,71 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
-    marginTop: spacing.xs,
   },
-  resultLabelGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  resultTitle: {
+  heroLabel: {
     ...typography.subheading,
-    fontWeight: '700',
-    letterSpacing: 0.6,
+    color: colors.textPrimary,
+    textTransform: 'capitalize',
   },
-  resultValue: {
-    ...typography.heroAmount,
-    fontSize: 22,
-    lineHeight: 28,
+  heroValue: {
+    ...typography.display,
+    fontSize: 24,
+    lineHeight: 30,
     flexShrink: 1,
     textAlign: 'right',
+  },
+  metricsRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  barBlock: {
+    gap: spacing.xs,
+  },
+  barLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  barLabel: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  barAmount: {
+    ...typography.subheading,
+    flexShrink: 1,
+    textAlign: 'right',
+  },
+  barTrack: {
+    height: 8,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+  },
+  barFill: {
+    height: '100%',
+    borderRadius: radius.pill,
+  },
+  snapshotRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  snapshotLabel: {
+    ...typography.body,
+    color: colors.textSecondary,
+  },
+  snapshotValue: {
+    ...typography.metricAmount,
+    color: colors.textPrimary,
+    flexShrink: 1,
+    textAlign: 'right',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: colors.border,
   },
 });

@@ -5,15 +5,23 @@ const tabularStyle: TextStyle = {
 };
 
 export const typography = {
-  title: {
-    fontSize: 26,
+  display: {
+    fontSize: 28,
     fontWeight: '700',
-    lineHeight: 32,
-    letterSpacing: -0.4,
+    lineHeight: 34,
+    letterSpacing: -0.5,
+    ...tabularStyle,
+  } satisfies TextStyle,
+
+  title: {
+    fontSize: 22,
+    fontWeight: '700',
+    lineHeight: 28,
+    letterSpacing: -0.3,
   } satisfies TextStyle,
 
   sectionEyebrow: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '700',
     lineHeight: 16,
     letterSpacing: 0.8,
@@ -22,8 +30,9 @@ export const typography = {
 
   heading: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     lineHeight: 24,
+    letterSpacing: -0.2,
   } satisfies TextStyle,
 
   subheading: {
@@ -35,7 +44,7 @@ export const typography = {
   body: {
     fontSize: 15,
     fontWeight: '400',
-    lineHeight: 21,
+    lineHeight: 20,
   } satisfies TextStyle,
 
   caption: {
@@ -48,13 +57,14 @@ export const typography = {
     fontSize: 11,
     fontWeight: '600',
     lineHeight: 14,
-    letterSpacing: 0.4,
+    letterSpacing: 0.3,
   } satisfies TextStyle,
 
   heroAmount: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: '700',
-    lineHeight: 32,
+    lineHeight: 30,
+    letterSpacing: -0.4,
     ...tabularStyle,
   } satisfies TextStyle,
 
@@ -62,6 +72,7 @@ export const typography = {
     fontSize: 18,
     fontWeight: '700',
     lineHeight: 24,
+    letterSpacing: -0.2,
     ...tabularStyle,
   } satisfies TextStyle,
 

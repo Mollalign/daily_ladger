@@ -10,10 +10,13 @@ import {
 } from '@/src/utils/calculations';
 import { formatAmountNumber, formatCurrency } from '@/src/utils/currency';
 import {
+  formatActivityDate,
   formatDashboardDate,
   formatEntryDate,
   formatEntryDateLong,
   formatLocalDateISO,
+  formatMonthYear,
+  formatShortMonthDay,
   getMonthDateRange,
   getMonthPeriodLabel,
   isLastDayOfMonth,
@@ -213,6 +216,11 @@ describe('Date, month-end label, and currency utilities', () => {
     });
     expect(formatEntryDate('2026-12-14')).toBe('14 Dec 2026');
     expect(formatEntryDateLong('2026-12-14')).toBe('December 14, 2026');
+    expect(formatActivityDate('2026-12-14', lateNight)).toBe('Today');
+    expect(formatActivityDate('2026-12-13', lateNight)).toBe('Yesterday');
+    expect(formatActivityDate('2026-12-01', lateNight)).toBe('Dec 1, 2026');
+    expect(formatMonthYear(lateNight)).toBe('December 2026');
+    expect(formatShortMonthDay(lateNight)).toBe('Dec 14');
     expect(formatDashboardDate(lateNight)).toBe('Monday, December 14');
   });
 

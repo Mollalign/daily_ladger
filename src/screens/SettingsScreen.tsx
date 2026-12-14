@@ -2,11 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppHeader } from '@/src/components/AppHeader';
 import { FeedbackBanner } from '@/src/components/FeedbackBanner';
-import { ScreenHeader } from '@/src/components/ScreenHeader';
+import { SummaryCard } from '@/src/components/SummaryCard';
 import { SUPPORTED_CURRENCIES } from '@/src/constants/currency';
 import { useLedgerContext } from '@/src/providers/LedgerProvider';
-import { colors, radius, shadows, spacing, touchTarget, typography } from '@/src/theme';
+import { colors, radius, spacing, touchTarget, typography } from '@/src/theme';
 
 interface SettingRowProps {
   icon: keyof typeof Ionicons.glyphMap;
@@ -18,7 +19,9 @@ function SettingRow({ icon, label, value }: SettingRowProps) {
   return (
     <View style={styles.row} accessible accessibilityLabel={`${label}: ${value}`}>
       <View style={styles.rowLeft}>
-        <Ionicons name={icon} size={18} color={colors.textSecondary} />
+        <View style={styles.rowIconBox}>
+          <Ionicons name={icon} size={17} color={colors.primary} />
+        </View>
         <Text style={styles.rowLabel}>{label}</Text>
       </View>
       <Text style={styles.rowValue}>{value}</Text>
@@ -31,7 +34,7 @@ export function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScreenHeader title="Settings" subtitle="Preferences and app information" />
+      <AppHeader title="Settings" subtitle="Preferences & app info" />
 
       <ScrollView
         style={styles.scrollView}
@@ -41,54 +44,54 @@ export function SettingsScreen() {
 
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>CURRENCY</Text>
-          <View style={styles.card} accessibilityRole="radiogroup">
-            {SUPPORTED_CURRENCIES.map((option, index) => {
-              const isSelected = option.code === currency.code;
-              const isLast = index === SUPPORTED_CURRENCIES.length - 1;
+          <SummaryCard style={styles.card}>
+            <View accessibilityRole="radiogroup">
+              {SUPPORTED_CURRENCIES.map((option, index) => {
+                const isSelected = option.code === currency.code;
+                const isLast = index === SUPPORTED_CURRENCIES.length - 1;
 
-              return (
-                <React.Fragment key={option.code}>
-                  <Pressable
-                    onPress={() => void changeCurrency(option.code)}
-                    style={({ pressed }) => [
-                      styles.currencyOptionRow,
-                      pressed && styles.currencyOptionPressed,
-                    ]}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: isSelected }}
-                    accessibilityLabel={`${option.name} (${option.code})`}>
-                    <View style={styles.currencyLeft}>
-                      <View style={[styles.symbolBadge, isSelected && styles.symbolBadgeSelected]}>
-                        <Text
-                          style={[
-                            styles.symbolBadgeText,
-                            isSelected && styles.symbolBadgeTextSelected,
-                          ]}>
-                          {option.symbol}
-                        </Text>
+                return (
+                  <React.Fragment key={option.code}>
+                    <Pressable
+                      onPress={() => void changeCurrency(option.code)}
+                      style={({ pressed }) => [
+                        styles.currencyRow,
+                        pressed && styles.currencyRowPressed,
+                      ]}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: isSelected }}
+                      accessibilityLabel={`${option.name} (${option.code})`}>
+                      <View style={styles.currencyLeft}>
+                        <View
+                          style={[styles.symbolBadge, isSelected && styles.symbolBadgeSelected]}>
+                          <Text
+                            style={[styles.symbolText, isSelected && styles.symbolTextSelected]}>
+                            {option.symbol}
+                          </Text>
+                        </View>
+                        <View>
+                          <Text style={styles.rowLabel}>{option.name}</Text>
+                          <Text style={styles.codeLabel}>{option.code}</Text>
+                        </View>
                       </View>
-                      <View>
-                        <Text style={styles.rowLabel}>{option.name}</Text>
-                        <Text style={styles.currencyCodeText}>{option.code}</Text>
-                      </View>
-                    </View>
 
-                    <Ionicons
-                      name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
-                      size={22}
-                      color={isSelected ? colors.primary : colors.borderStrong}
-                    />
-                  </Pressable>
-                  {!isLast ? <View style={styles.divider} /> : null}
-                </React.Fragment>
-              );
-            })}
-          </View>
+                      <Ionicons
+                        name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
+                        size={22}
+                        color={isSelected ? colors.primary : colors.borderStrong}
+                      />
+                    </Pressable>
+                    {!isLast ? <View style={styles.divider} /> : null}
+                  </React.Fragment>
+                );
+              })}
+            </View>
+          </SummaryCard>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>GENERAL</Text>
-          <View style={styles.card}>
+          <SummaryCard style={styles.card}>
             <SettingRow
               icon="cash-outline"
               label="Active Currency"
@@ -96,21 +99,21 @@ export function SettingsScreen() {
             />
             <View style={styles.divider} />
             <SettingRow icon="contrast-outline" label="Appearance" value="Light (Fixed)" />
-          </View>
+          </SummaryCard>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>DATA</Text>
-          <View style={styles.card}>
+          <SummaryCard style={styles.card}>
             <SettingRow icon="server-outline" label="Database" value="Local / Offline" />
-          </View>
+          </SummaryCard>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>ABOUT</Text>
-          <View style={styles.card}>
+          <SummaryCard style={styles.card}>
             <SettingRow icon="book-outline" label="Daily Ledger" value="Version 1.0" />
-          </View>
+          </SummaryCard>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -128,7 +131,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
+    paddingTop: spacing.lg,
     paddingBottom: spacing.xxl,
     gap: spacing.lg,
   },
@@ -141,14 +144,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    paddingVertical: spacing.xs,
     paddingHorizontal: spacing.lg,
-    ...shadows.card,
   },
-  currencyOptionRow: {
+  currencyRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -156,7 +155,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     gap: spacing.md,
   },
-  currencyOptionPressed: {
+  currencyRowPressed: {
     opacity: 0.75,
   },
   currencyLeft: {
@@ -166,7 +165,7 @@ const styles = StyleSheet.create({
   },
   symbolBadge: {
     minWidth: 44,
-    height: 34,
+    height: 36,
     paddingHorizontal: spacing.sm,
     borderRadius: radius.sm,
     backgroundColor: colors.surfaceMuted,
@@ -179,15 +178,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
     borderColor: colors.primaryBorder,
   },
-  symbolBadgeText: {
+  symbolText: {
     ...typography.caption,
     fontWeight: '700',
     color: colors.textSecondary,
   },
-  symbolBadgeTextSelected: {
+  symbolTextSelected: {
     color: colors.primary,
   },
-  currencyCodeText: {
+  codeLabel: {
     ...typography.micro,
     color: colors.textMuted,
     marginTop: 1,
@@ -202,7 +201,15 @@ const styles = StyleSheet.create({
   rowLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
+  },
+  rowIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.sm,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rowLabel: {
     ...typography.body,

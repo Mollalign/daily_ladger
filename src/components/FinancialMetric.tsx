@@ -1,0 +1,87 @@
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
+import { colors, radius, spacing, typography } from '@/src/theme';
+import { formatCurrency } from '@/src/utils/currency';
+
+type MetricTone = 'income' | 'expense' | 'neutral';
+
+interface FinancialMetricProps {
+  label: string;
+  amount: number;
+  tone: MetricTone;
+  iconName: keyof typeof Ionicons.glyphMap;
+  currency?: CurrencyConfig;
+}
+
+const TONE_MAP: Record<MetricTone, { accent: string; bg: string }> = {
+  income: { accent: colors.income, bg: colors.incomeSoft },
+  expense: { accent: colors.expense, bg: colors.expenseSoft },
+  neutral: { accent: colors.primary, bg: colors.primarySoft },
+};
+
+export function FinancialMetric({
+  label,
+  amount,
+  tone,
+  iconName,
+  currency = DEFAULT_CURRENCY,
+}: FinancialMetricProps) {
+  const palette = TONE_MAP[tone];
+  const formatted = formatCurrency(amount, currency);
+
+  return (
+    <View style={styles.tile} accessible accessibilityLabel={`${label}: ${formatted}`}>
+      <View style={styles.labelRow}>
+        <View style={[styles.iconCircle, { backgroundColor: palette.bg }]}>
+          <Ionicons name={iconName} size={13} color={palette.accent} />
+        </View>
+        <Text style={styles.label} numberOfLines={1}>
+          {label}
+        </Text>
+      </View>
+
+      <Text
+        style={[styles.amount, { color: palette.accent }]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}>
+        {formatted}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  tile: {
+    flex: 1,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  iconCircle: {
+    width: 22,
+    height: 22,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    flex: 1,
+  },
+  amount: {
+    ...typography.metricAmount,
+    marginTop: spacing.xs,
+  },
+});

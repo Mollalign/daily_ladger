@@ -2,57 +2,51 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { DEFAULT_CURRENCY, type CurrencyConfig } from '@/src/constants/currency';
-import { colors, radius, shadows, spacing, typography } from '@/src/theme';
+import { colors, radius, spacing, typography } from '@/src/theme';
 import type { TodayTotals } from '@/src/types/ledger';
 import { formatCurrency } from '@/src/utils/currency';
+import { formatShortMonthDay } from '@/src/utils/date';
+import { FinancialMetric } from './FinancialMetric';
 import { SummaryCard } from './SummaryCard';
 
 interface TodaySummaryProps {
   totals: TodayTotals;
+  currentDate?: Date;
   currency?: CurrencyConfig;
 }
 
-export function TodaySummary({ totals, currency = DEFAULT_CURRENCY }: TodaySummaryProps) {
+export function TodaySummary({
+  totals,
+  currentDate,
+  currency = DEFAULT_CURRENCY,
+}: TodaySummaryProps) {
   const isNegative = totals.net < 0;
-  const netColor = isNegative ? colors.expense : colors.textPrimary;
-  const netBadgeColor = isNegative ? colors.loss : colors.income;
-  const netBadgeBg = isNegative ? colors.lossSoft : colors.profitSoft;
-  const netBadgeBorder = isNegative ? colors.lossBorder : colors.profitBorder;
+  const isPositive = totals.net > 0;
+  const netColor = isNegative ? colors.expense : isPositive ? colors.income : colors.textPrimary;
+  const netBg = isNegative ? colors.lossSoft : isPositive ? colors.profitSoft : colors.primarySoft;
+  const netBorder = isNegative
+    ? colors.lossBorder
+    : isPositive
+      ? colors.profitBorder
+      : colors.primaryBorder;
   const netFormatted = formatCurrency(totals.net, currency);
 
   return (
-    <View style={styles.sectionCard}>
-      <View style={styles.eyebrowRow}>
-        <Ionicons name="today-outline" size={14} color={colors.primary} />
+    <SummaryCard style={styles.card}>
+      <View style={styles.headerRow}>
         <Text style={styles.eyebrow}>TODAY</Text>
-      </View>
-
-      <View style={styles.metricsRow}>
-        <SummaryCard
-          label="Income"
-          amount={totals.income}
-          variant="income"
-          iconName="arrow-up"
-          currency={currency}
-        />
-        <SummaryCard
-          label="Expense"
-          amount={totals.expense}
-          variant="expense"
-          iconName="arrow-down"
-          currency={currency}
-        />
+        <Text style={styles.datePill}>{formatShortMonthDay(currentDate)}</Text>
       </View>
 
       <View
-        style={[styles.netRow, { backgroundColor: netBadgeBg, borderColor: netBadgeBorder }]}
+        style={[styles.netHero, { backgroundColor: netBg, borderColor: netBorder }]}
         accessible
         accessibilityLabel={`Today's Net: ${netFormatted}`}>
         <View style={styles.netLabelGroup}>
           <Ionicons
             name={isNegative ? 'trending-down' : 'wallet-outline'}
-            size={17}
-            color={netBadgeColor}
+            size={18}
+            color={netColor}
           />
           <Text style={styles.netLabel}>Today&apos;s Net</Text>
         </View>
@@ -60,47 +54,59 @@ export function TodaySummary({ totals, currency = DEFAULT_CURRENCY }: TodaySumma
           style={[styles.netAmount, { color: netColor }]}
           numberOfLines={1}
           adjustsFontSizeToFit
-          minimumFontScale={0.75}>
+          minimumFontScale={0.7}>
           {netFormatted}
         </Text>
       </View>
-    </View>
+
+      <View style={styles.metricsRow}>
+        <FinancialMetric
+          label="Income"
+          amount={totals.income}
+          tone="income"
+          iconName="arrow-up"
+          currency={currency}
+        />
+        <FinancialMetric
+          label="Expense"
+          amount={totals.expense}
+          tone="expense"
+          iconName="arrow-down"
+          currency={currency}
+        />
+      </View>
+    </SummaryCard>
   );
 }
 
 const styles = StyleSheet.create({
-  sectionCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+  card: {
     padding: spacing.md,
     marginBottom: spacing.md,
     gap: spacing.sm,
-    ...shadows.card,
   },
-  eyebrowRow: {
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    justifyContent: 'space-between',
   },
   eyebrow: {
     ...typography.sectionEyebrow,
     color: colors.primary,
   },
-  metricsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
+  datePill: {
+    ...typography.micro,
+    color: colors.textSecondary,
   },
-  netRow: {
+  netHero: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 2,
-    gap: spacing.md,
+    paddingVertical: spacing.md,
   },
   netLabelGroup: {
     flexDirection: 'row',
@@ -112,10 +118,14 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   netAmount: {
-    ...typography.heroAmount,
-    fontSize: 22,
-    lineHeight: 28,
+    ...typography.display,
+    fontSize: 24,
+    lineHeight: 30,
     flexShrink: 1,
     textAlign: 'right',
+  },
+  metricsRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
 });

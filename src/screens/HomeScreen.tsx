@@ -1,17 +1,19 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AddTransactionBar } from '@/src/components/AddTransactionBar';
-import { DashboardHeader } from '@/src/components/DashboardHeader';
+import { AppHeader } from '@/src/components/AppHeader';
 import { EmptyState } from '@/src/components/EmptyState';
 import { FeedbackBanner } from '@/src/components/FeedbackBanner';
 import { MonthSummary } from '@/src/components/MonthSummary';
+import { SectionHeader } from '@/src/components/SectionHeader';
+import { StatusBadge } from '@/src/components/StatusBadge';
 import { TodaySummary } from '@/src/components/TodaySummary';
-import { TransactionCard } from '@/src/components/TransactionCard';
+import { TransactionRow } from '@/src/components/TransactionRow';
 import { useLedgerContext } from '@/src/providers/LedgerProvider';
-import { colors, radius, spacing, touchTarget, typography } from '@/src/theme';
+import { colors, spacing } from '@/src/theme';
+import { formatDashboardDate } from '@/src/utils/date';
 
 const RECENT_PREVIEW_LIMIT = 5;
 
@@ -39,11 +41,22 @@ export function HomeScreen() {
   );
 
   const recentEntries = entries.slice(0, RECENT_PREVIEW_LIMIT);
-  const hasMoreEntries = entries.length > RECENT_PREVIEW_LIMIT;
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <DashboardHeader currentDate={currentDate} />
+      <AppHeader
+        title="Daily Ledger"
+        subtitle={formatDashboardDate(currentDate)}
+        showBrandIcon
+        rightSlot={
+          <StatusBadge
+            label="Offline"
+            tone="income"
+            iconName="checkmark-circle"
+            accessibilityLabel="Offline mode active, stored locally on device"
+          />
+        }
+      />
 
       <ScrollView
         style={styles.scrollView}
@@ -59,46 +72,31 @@ export function HomeScreen() {
         }>
         {feedback ? <FeedbackBanner feedback={feedback} onDismiss={dismissFeedback} /> : null}
 
-        <TodaySummary totals={todayTotals} currency={currency} />
+        <TodaySummary totals={todayTotals} currentDate={currentDate} currency={currency} />
         <MonthSummary totals={monthTotals} currency={currency} />
 
-        <View style={styles.transactionsHeader}>
-          <View style={styles.transactionsTitleGroup}>
-            <Text style={styles.sectionTitle} accessibilityRole="header">
-              Current Month Transactions
-            </Text>
-            <Text style={styles.countText}>
-              {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
-            </Text>
-          </View>
-        </View>
+        <SectionHeader
+          title="Recent Transactions"
+          meta={`${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`}
+          actionLabel={entries.length > RECENT_PREVIEW_LIMIT ? 'View all' : undefined}
+          onActionPress={
+            entries.length > RECENT_PREVIEW_LIMIT ? () => router.push('/transactions') : undefined
+          }
+        />
 
         {entries.length === 0 ? (
-          <EmptyState compact />
+          <EmptyState />
         ) : (
           <View>
             {recentEntries.map((entry) => (
-              <TransactionCard
+              <TransactionRow
                 key={entry.id}
                 entry={entry}
                 currency={currency}
+                referenceDate={currentDate}
                 onRequestDelete={requestDelete}
               />
             ))}
-
-            {hasMoreEntries ? (
-              <Pressable
-                onPress={() => router.push('/transactions')}
-                style={({ pressed }) => [
-                  styles.viewAllButton,
-                  pressed && styles.viewAllButtonPressed,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={`View all ${entries.length} transactions`}>
-                <Text style={styles.viewAllText}>View all {entries.length} transactions</Text>
-                <Ionicons name="chevron-forward" size={16} color={colors.primary} />
-              </Pressable>
-            ) : null}
           </View>
         )}
       </ScrollView>
@@ -119,46 +117,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  transactionsHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-    marginBottom: spacing.sm,
-  },
-  transactionsTitleGroup: {
-    flex: 1,
-  },
-  sectionTitle: {
-    ...typography.heading,
-    fontSize: 17,
-    color: colors.textPrimary,
-  },
-  countText: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  viewAllButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    minHeight: touchTarget.minHeight,
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginTop: spacing.xs,
-  },
-  viewAllButtonPressed: {
-    backgroundColor: colors.surfaceMuted,
-  },
-  viewAllText: {
-    ...typography.subheading,
-    color: colors.primary,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxl,
   },
 });

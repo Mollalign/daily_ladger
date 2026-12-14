@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { DeleteConfirmation } from '@/src/components/DeleteConfirmation';
+import { ConfirmDialog } from '@/src/components/ConfirmDialog';
 import { ErrorStateView } from '@/src/components/ErrorStateView';
 import { LoadingView } from '@/src/components/LoadingView';
 import { TransactionForm } from '@/src/components/TransactionForm';
@@ -67,7 +67,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
         onSubmit={ledger.addTransaction}
       />
 
-      <DeleteConfirmation
+      <ConfirmDialog
         entry={ledger.entryToDelete}
         isDeleting={ledger.isDeleting}
         currency={ledger.currency}
