@@ -239,9 +239,7 @@ export function TransactionForm({
                   setErrors((prev) => ({ ...prev, item: undefined }));
                 }
               }}
-              placeholder={
-                isIncome ? 'Coffee sale, Customer payment' : 'Transport, Electricity, Milk'
-              }
+              placeholder={isIncome ? 'Salary, freelance work' : 'Transport, Electricity, Milk'}
               editable={!isSaving}
               returnKeyType="next"
               onSubmitEditing={() => {

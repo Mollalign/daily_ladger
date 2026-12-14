@@ -145,7 +145,7 @@ export function OnboardingScreen() {
         )}
 
         <View style={styles.brandPill} accessible accessibilityLabel="Daily Ledger">
-          <Ionicons name="book-outline" size={14} color={colors.primary} />
+          <Ionicons name="book-outline" size={14} color={colors.brand.navy} />
           <Text style={styles.brandPillText}>Daily Ledger</Text>
         </View>
 

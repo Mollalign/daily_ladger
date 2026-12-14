@@ -65,7 +65,7 @@ export function LedgerProvider({ children }: { children: React.ReactNode }) {
   const statusBarElement = (
     <StatusBar
       barStyle={ledger.themeMode === 'dark' ? 'light-content' : 'dark-content'}
-      backgroundColor={activeColors.surface}
+      backgroundColor={activeColors.background}
       translucent={false}
     />
   );

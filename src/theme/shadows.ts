@@ -3,7 +3,7 @@ import { Platform, type ViewStyle } from 'react-native';
 export const shadows: Record<'card' | 'tabBar' | 'button', ViewStyle> = {
   card: Platform.select({
     ios: {
-      shadowColor: '#0F1B2D',
+      shadowColor: '#142033',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.04,
       shadowRadius: 8,
@@ -15,7 +15,7 @@ export const shadows: Record<'card' | 'tabBar' | 'button', ViewStyle> = {
   }) as ViewStyle,
   tabBar: Platform.select({
     ios: {
-      shadowColor: '#0F1B2D',
+      shadowColor: '#142033',
       shadowOffset: { width: 0, height: -2 },
       shadowOpacity: 0.05,
       shadowRadius: 10,
@@ -27,9 +27,9 @@ export const shadows: Record<'card' | 'tabBar' | 'button', ViewStyle> = {
   }) as ViewStyle,
   button: Platform.select({
     ios: {
-      shadowColor: '#132A4A',
+      shadowColor: '#142033',
       shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.14,
+      shadowOpacity: 0.12,
       shadowRadius: 6,
     },
     android: {

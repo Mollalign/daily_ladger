@@ -24,7 +24,7 @@ export function EmptyState({
   return (
     <SummaryCard style={styles.card}>
       <View style={styles.iconCircle} accessibilityElementsHidden>
-        <Ionicons name="book-outline" size={22} color={colors.primary} />
+        <Ionicons name="book-outline" size={22} color={colors.brand.navy} />
       </View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.subtitle}>{subtitle}</Text>

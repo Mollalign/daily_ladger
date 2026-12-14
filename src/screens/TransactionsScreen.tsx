@@ -99,7 +99,7 @@ export function TransactionsScreen() {
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder="Search transactions..."
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={colors.textSecondary}
             style={styles.searchInput}
             returnKeyType="search"
             accessibilityLabel="Search current month transactions"
@@ -171,7 +171,7 @@ function createStyles(colors: ThemePalette) {
   return StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.background,
     },
     controlsSection: {
       backgroundColor: colors.background,

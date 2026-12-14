@@ -50,7 +50,7 @@ export function BottomTabBar({ state, descriptors, navigation }: BottomTabBarPro
           typeof options.tabBarLabel === 'string'
             ? options.tabBarLabel
             : (options.title ?? meta.label);
-        const tintColor = isFocused ? colors.primary : colors.textMuted;
+        const tintColor = isFocused ? colors.primary : colors.textSecondary;
 
         const handlePress = () => {
           const event = navigation.emit({
@@ -80,18 +80,22 @@ export function BottomTabBar({ state, descriptors, navigation }: BottomTabBarPro
             accessibilityRole="tab"
             accessibilityState={{ selected: isFocused }}
             accessibilityLabel={options.tabBarAccessibilityLabel ?? `${label} tab`}>
-            <Ionicons name={isFocused ? meta.active : meta.inactive} size={22} color={tintColor} />
+            <View
+              style={[
+                styles.iconPill,
+                isFocused ? { backgroundColor: colors.brand.blueLight } : null,
+              ]}>
+              <Ionicons
+                name={isFocused ? meta.active : meta.inactive}
+                size={21}
+                color={tintColor}
+              />
+            </View>
             <Text
               style={[styles.tabLabel, { color: tintColor, fontWeight: isFocused ? '600' : '500' }]}
               numberOfLines={1}>
               {label}
             </Text>
-            <View
-              style={[
-                styles.activeIndicator,
-                { backgroundColor: isFocused ? colors.primary : 'transparent' },
-              ]}
-            />
           </TouchableOpacity>
         );
       })}
@@ -117,18 +121,19 @@ function createStyles(colors: ThemePalette) {
       minHeight: touchTarget.minHeight,
       alignItems: 'center',
       justifyContent: 'center',
-      gap: 2,
+      gap: 3,
       paddingVertical: spacing.xs,
+    },
+    iconPill: {
+      paddingHorizontal: spacing.md,
+      paddingVertical: 3,
+      borderRadius: radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     tabLabel: {
       ...typography.micro,
       fontSize: 11,
-    },
-    activeIndicator: {
-      width: 16,
-      height: 3,
-      borderRadius: radius.pill,
-      marginTop: 2,
     },
   });
 }

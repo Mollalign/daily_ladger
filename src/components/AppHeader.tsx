@@ -19,7 +19,7 @@ export function AppHeader({ title, subtitle, showBrandIcon = false, rightSlot }:
       <View style={styles.leftGroup}>
         {showBrandIcon ? (
           <View style={styles.brandIcon} accessibilityElementsHidden>
-            <Ionicons name="book-outline" size={18} color={colors.primary} />
+            <Ionicons name="book-outline" size={18} color={colors.brand.navy} />
           </View>
         ) : null}
         <View style={styles.textGroup}>
@@ -46,7 +46,7 @@ function createStyles(colors: ThemePalette) {
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: spacing.md,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.background,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
       paddingHorizontal: spacing.lg,
@@ -62,7 +62,7 @@ function createStyles(colors: ThemePalette) {
       width: 40,
       height: 40,
       borderRadius: radius.md,
-      backgroundColor: colors.primarySoft,
+      backgroundColor: colors.brand.blueLight,
       borderWidth: 1,
       borderColor: colors.primaryBorder,
       alignItems: 'center',

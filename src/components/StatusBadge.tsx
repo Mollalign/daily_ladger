@@ -21,7 +21,11 @@ function getTonePalette(colors: ThemePalette, tone: StatusBadgeTone) {
     case 'warning':
       return { text: colors.warning, bg: colors.warningSoft, border: colors.warningSoft };
     default:
-      return { text: colors.primary, bg: colors.primarySoft, border: colors.primaryBorder };
+      return {
+        text: colors.brand.navy,
+        bg: colors.brand.blueLight,
+        border: colors.primaryBorder,
+      };
   }
 }
 

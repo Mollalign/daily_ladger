@@ -25,12 +25,16 @@ export function TodaySummary({
 
   const isNegative = totals.net < 0;
   const isPositive = totals.net > 0;
-  const netColor = isNegative ? colors.expense : isPositive ? colors.income : colors.textPrimary;
-  const netBg = isNegative ? colors.lossSoft : isPositive ? colors.profitSoft : colors.primarySoft;
-  const netBorder = isNegative
-    ? colors.lossBorder
+  const netColor = isNegative ? colors.expense : isPositive ? colors.income : colors.brand.navy;
+  const netBg = isNegative
+    ? colors.expenseSoft
     : isPositive
-      ? colors.profitBorder
+      ? colors.incomeSoft
+      : colors.brand.blueLight;
+  const netBorder = isNegative
+    ? colors.expenseBorder
+    : isPositive
+      ? colors.incomeBorder
       : colors.primaryBorder;
   const netFormatted = formatCurrency(totals.net, currency);
 
@@ -96,7 +100,7 @@ function createStyles(colors: ThemePalette) {
     },
     eyebrow: {
       ...typography.sectionEyebrow,
-      color: colors.primary,
+      color: colors.brand.navy,
     },
     datePill: {
       ...typography.micro,

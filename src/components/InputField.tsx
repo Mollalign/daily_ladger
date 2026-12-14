@@ -17,10 +17,11 @@ export const InputField = forwardRef<TextInput, InputFieldProps>(
     const [isFocused, setIsFocused] = useState(false);
 
     const borderColor = error ? colors.expense : isFocused ? colors.primary : colors.border;
+    const labelColor = error ? colors.expense : isFocused ? colors.primary : colors.textPrimary;
 
     return (
       <View style={styles.container}>
-        <Text style={styles.label}>{label}</Text>
+        <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
         {helperText && !error ? <Text style={styles.helperText}>{helperText}</Text> : null}
 
         <View
@@ -28,13 +29,13 @@ export const InputField = forwardRef<TextInput, InputFieldProps>(
             styles.inputShell,
             {
               borderColor,
-              backgroundColor: isFocused ? colors.surface : colors.surfaceMuted,
+              backgroundColor: colors.surface,
             },
           ]}>
           {prefix ? <Text style={styles.prefix}>{prefix}</Text> : null}
           <TextInput
             ref={ref}
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={colors.textSecondary}
             style={[styles.input, style]}
             onFocus={(event) => {
               setIsFocused(true);
@@ -73,7 +74,7 @@ function createStyles(colors: ThemePalette) {
     },
     helperText: {
       ...typography.micro,
-      color: colors.textMuted,
+      color: colors.textSecondary,
       fontWeight: '400',
     },
     inputShell: {

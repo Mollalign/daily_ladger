@@ -16,6 +16,7 @@ export function FeedbackBanner({ feedback, onDismiss }: FeedbackBannerProps) {
   const background = isSuccess ? colors.incomeSoft : colors.expenseSoft;
   const border = isSuccess ? colors.incomeBorder : colors.expenseBorder;
   const iconName: keyof typeof Ionicons.glyphMap = isSuccess ? 'checkmark-circle' : 'alert-circle';
+  const textColor = isSuccess ? colors.textPrimary : colors.expense;
 
   return (
     <View
@@ -24,7 +25,7 @@ export function FeedbackBanner({ feedback, onDismiss }: FeedbackBannerProps) {
       accessibilityRole="alert"
       accessibilityLiveRegion="polite">
       <Ionicons name={iconName} size={18} color={accent} />
-      <Text style={[styles.message, { color: accent }]}>{feedback.message}</Text>
+      <Text style={[styles.message, { color: textColor }]}>{feedback.message}</Text>
       <TouchableOpacity
         activeOpacity={0.7}
         onPress={onDismiss}

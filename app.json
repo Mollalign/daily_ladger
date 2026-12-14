@@ -18,7 +18,7 @@
           "image": "./assets/splash.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#F5F7FA",
+          "backgroundColor": "#123B6D",
           "dark": {
             "image": "./assets/splash-dark.png",
             "backgroundColor": "#0B1220"
@@ -41,7 +41,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#132A4A"
+        "backgroundColor": "#123B6D"
       }
     }
   }

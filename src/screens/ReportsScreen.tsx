@@ -24,7 +24,7 @@ export function ReportsScreen() {
   const resultBorder = isProfit ? colors.profitBorder : colors.lossBorder;
   const signedPrefix = isProfit ? (monthTotals.displayAmount > 0 ? '+' : '') : '-';
   const netColor =
-    todayTotals.net < 0 ? colors.expense : todayTotals.net > 0 ? colors.income : colors.textPrimary;
+    todayTotals.net < 0 ? colors.expense : todayTotals.net > 0 ? colors.income : colors.brand.navy;
 
   const maxAmount = Math.max(monthTotals.income, monthTotals.expense, 1);
   const incomeRatio = Math.round((monthTotals.income / maxAmount) * 100);
@@ -142,7 +142,7 @@ export function ReportsScreen() {
         <SummaryCard style={styles.card}>
           <View style={styles.cardHeaderRow}>
             <Text style={styles.eyebrow}>ACTIVITY SNAPSHOT</Text>
-            <Ionicons name="stats-chart-outline" size={16} color={colors.primary} />
+            <Ionicons name="stats-chart-outline" size={16} color={colors.brand.navy} />
           </View>
 
           <View style={styles.snapshotRow}>
@@ -172,7 +172,7 @@ function createStyles(colors: ThemePalette) {
   return StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.background,
     },
     scrollView: {
       flex: 1,
@@ -195,7 +195,7 @@ function createStyles(colors: ThemePalette) {
     },
     eyebrow: {
       ...typography.sectionEyebrow,
-      color: colors.primary,
+      color: colors.brand.navy,
     },
     heroResult: {
       flexDirection: 'row',

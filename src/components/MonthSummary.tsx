@@ -88,7 +88,7 @@ function createStyles(colors: ThemePalette) {
     },
     eyebrow: {
       ...typography.sectionEyebrow,
-      color: colors.primary,
+      color: colors.brand.navy,
     },
     metricsRow: {
       flexDirection: 'row',

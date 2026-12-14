@@ -22,7 +22,7 @@ function getToneMap(colors: ThemePalette, tone: MetricTone) {
   if (tone === 'expense') {
     return { accent: colors.expense, bg: colors.expenseSoft };
   }
-  return { accent: colors.primary, bg: colors.primarySoft };
+  return { accent: colors.brand.navy, bg: colors.brand.blueLight };
 }
 
 export function FinancialMetric({
@@ -63,7 +63,7 @@ function createStyles(colors: ThemePalette) {
   return StyleSheet.create({
     tile: {
       flex: 1,
-      backgroundColor: colors.surfaceMuted,
+      backgroundColor: colors.surface,
       borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.border,
@@ -76,15 +76,16 @@ function createStyles(colors: ThemePalette) {
       gap: spacing.xs,
     },
     iconCircle: {
-      width: 22,
-      height: 22,
+      width: 24,
+      height: 24,
       borderRadius: radius.pill,
       alignItems: 'center',
       justifyContent: 'center',
     },
     label: {
       ...typography.caption,
-      color: colors.textSecondary,
+      fontWeight: '600',
+      color: colors.textPrimary,
       flex: 1,
     },
     amount: {

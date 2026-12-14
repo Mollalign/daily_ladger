@@ -54,7 +54,7 @@ export function HomeScreen() {
         rightSlot={
           <StatusBadge
             label="Offline"
-            tone="income"
+            tone="neutral"
             iconName="checkmark-circle"
             accessibilityLabel="Offline mode active, stored locally on device"
           />
@@ -113,7 +113,7 @@ function createStyles(colors: ThemePalette) {
   return StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.background,
     },
     scrollView: {
       flex: 1,

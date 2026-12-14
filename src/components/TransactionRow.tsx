@@ -72,7 +72,7 @@ export function TransactionRow({
           style={styles.deleteButton}
           accessibilityRole="button"
           accessibilityLabel={`Delete ${entry.item} transaction`}>
-          <Ionicons name="trash-outline" size={15} color={colors.textMuted} />
+          <Ionicons name="trash-outline" size={15} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
     </Pressable>

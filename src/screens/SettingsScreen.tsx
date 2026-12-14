@@ -51,7 +51,7 @@ function InfoRow({ icon, label, value, colors, styles }: InfoRowProps) {
     <View style={styles.row} accessible accessibilityLabel={`${label}: ${value}`}>
       <View style={styles.rowLeft}>
         <View style={styles.rowIconBox}>
-          <Ionicons name={icon} size={17} color={colors.primary} />
+          <Ionicons name={icon} size={17} color={colors.brand.navy} />
         </View>
         <Text style={styles.rowLabel}>{label}</Text>
       </View>
@@ -82,7 +82,7 @@ function ActionRow({
   disabled = false,
 }: ActionRowProps) {
   const isDestructive = tone === 'destructive';
-  const iconColor = isDestructive ? colors.expense : colors.primary;
+  const iconColor = isDestructive ? colors.expense : colors.brand.navy;
   const iconBg = isDestructive ? colors.expenseSoft : colors.primarySoft;
 
   return (
@@ -175,14 +175,14 @@ export function SettingsScreen() {
           <View style={styles.heroTop}>
             <View style={styles.heroBrand}>
               <View style={styles.heroIcon}>
-                <Ionicons name="book-outline" size={20} color={colors.primary} />
+                <Ionicons name="book-outline" size={20} color={colors.brand.navy} />
               </View>
               <View>
                 <Text style={styles.heroTitle}>Daily Ledger</Text>
                 <Text style={styles.heroSubtitle}>Offline Bookkeeping</Text>
               </View>
             </View>
-            <StatusBadge label="Local DB" tone="income" iconName="shield-checkmark" />
+            <StatusBadge label="Local DB" tone="neutral" iconName="shield-checkmark" />
           </View>
 
           <View style={styles.heroStats}>
@@ -368,7 +368,7 @@ function createStyles(colors: ThemePalette) {
   return StyleSheet.create({
     safeArea: {
       flex: 1,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.background,
     },
     scrollView: {
       flex: 1,

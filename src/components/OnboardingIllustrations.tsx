@@ -20,7 +20,7 @@ export function TrackTransactionsIllustration({ currency }: { currency: Currency
       accessibilityLabel="Sample daily ledger showing coffee income and milk expense">
       <View style={styles.brandRow}>
         <View style={styles.brandIconBadge}>
-          <Ionicons name="book-outline" size={20} color={colors.primary} />
+          <Ionicons name="book-outline" size={20} color={colors.brand.navy} />
         </View>
         <Text style={styles.cardHeaderLabel}>Daily Entries</Text>
       </View>
@@ -107,7 +107,7 @@ export function SummaryPreviewIllustration({ currency }: { currency: CurrencyCon
 
       <View style={styles.netBanner}>
         <View style={styles.metricLabelRow}>
-          <Ionicons name="wallet-outline" size={16} color={colors.primary} />
+          <Ionicons name="wallet-outline" size={16} color={colors.brand.navy} />
           <Text style={styles.netLabel}>Net</Text>
         </View>
         <Text style={[styles.netValue, { color: colors.income }]}>
@@ -138,7 +138,7 @@ export function OfflineLedgerIllustration() {
       accessibilityLabel="Offline, simple, private local records stored on your device">
       <View style={styles.deviceHeroRow}>
         <View style={styles.deviceIconCircle}>
-          <Ionicons name="phone-portrait-outline" size={28} color={colors.primary} />
+          <Ionicons name="phone-portrait-outline" size={28} color={colors.brand.navy} />
         </View>
         <View style={styles.deviceTextGroup}>
           <Text style={styles.deviceTitle}>Stored on your device</Text>
@@ -238,7 +238,7 @@ function createStyles(colors: ThemePalette) {
     },
     previewEyebrow: {
       ...typography.sectionEyebrow,
-      color: colors.textSecondary,
+      color: colors.brand.navy,
     },
     previewPill: {
       flexDirection: 'row',
