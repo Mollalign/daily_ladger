@@ -155,6 +155,17 @@ export function useLedger() {
     }
   }, [isInitializing, isRefreshing, loadLedgerState, showFeedback]);
 
+  const refreshIfDateChanged = useCallback(async () => {
+    if (isInitializing || initError) {
+      return;
+    }
+    const todayISO = formatLocalDateISO(new Date());
+    const currentISO = formatLocalDateISO(currentDate);
+    if (todayISO !== currentISO) {
+      await loadLedgerState().catch(() => undefined);
+    }
+  }, [currentDate, initError, isInitializing, loadLedgerState]);
+
   const addTransaction = useCallback(
     async (input: {
       type: TransactionType;
@@ -257,6 +268,7 @@ export function useLedger() {
     feedback,
     retryInit,
     refresh,
+    refreshIfDateChanged,
     addTransaction,
     changeCurrency,
     requestDelete,

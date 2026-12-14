@@ -95,7 +95,7 @@ export function SettingsScreen() {
               value={`${currency.code} (${currency.symbol})`}
             />
             <View style={styles.divider} />
-            <SettingRow icon="contrast-outline" label="Appearance" value="System" />
+            <SettingRow icon="contrast-outline" label="Appearance" value="Light (Fixed)" />
           </View>
         </View>
 

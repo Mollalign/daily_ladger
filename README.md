@@ -147,6 +147,7 @@ src/
     useTransactions.ts        # Monthly entry list & delete confirmation state
     useLedger.ts              # Orchestration, AppState refresh, save/delete, feedback
   components/
+    AddTransactionBar.tsx     # Persistent docked "+ Add Transaction" bar above tabs
     DashboardHeader.tsx       # Fixed top app header with title, date, offline indicator
     ScreenHeader.tsx          # Consistent fixed screen header for secondary tabs
     SummaryCard.tsx           # Reusable income/expense metric tile

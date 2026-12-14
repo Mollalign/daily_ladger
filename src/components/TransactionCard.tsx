@@ -68,7 +68,13 @@ export function TransactionCard({
           </Text>
         </View>
 
-        <Text style={[styles.totalText, { color: accentColor }]}>{formattedTotal}</Text>
+        <Text
+          style={[styles.totalText, { color: accentColor }]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}>
+          {formattedTotal}
+        </Text>
       </View>
 
       <Text style={styles.dateText}>{formattedDate}</Text>
@@ -138,6 +144,8 @@ const styles = StyleSheet.create({
   totalText: {
     ...typography.rowAmount,
     fontSize: 17,
+    flexShrink: 1,
+    maxWidth: '48%',
     textAlign: 'right',
   },
   dateText: {

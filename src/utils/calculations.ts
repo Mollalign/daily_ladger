@@ -12,7 +12,7 @@ import { formatLocalDateISO, getMonthDateRange, getMonthPeriodLabel } from './da
 export type ParseResult<T> = { valid: true; value: T } | { valid: false; error: string };
 
 const INTEGER_PATTERN = /^\d+$/;
-const DECIMAL_PATTERN = /^\d+(?:\.\d+)?$/;
+const DECIMAL_PATTERN = /^(?:\d+(?:\.\d+)?|\.\d+)$/;
 
 /**
  * Calculates line-item total using the core formula: qty * unit.

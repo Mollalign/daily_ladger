@@ -43,7 +43,11 @@ export function ReportsScreen() {
               <View style={[styles.dot, { backgroundColor: colors.income }]} />
               <Text style={styles.metricLabel}>Income</Text>
             </View>
-            <Text style={[styles.metricValue, { color: colors.income }]}>
+            <Text
+              style={[styles.metricValue, { color: colors.income }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}>
               {formatCurrency(monthTotals.income, currency)}
             </Text>
           </View>
@@ -55,7 +59,11 @@ export function ReportsScreen() {
               <View style={[styles.dot, { backgroundColor: colors.expense }]} />
               <Text style={styles.metricLabel}>Expenses</Text>
             </View>
-            <Text style={[styles.metricValue, { color: colors.expense }]}>
+            <Text
+              style={[styles.metricValue, { color: colors.expense }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}>
               {formatCurrency(monthTotals.expense, currency)}
             </Text>
           </View>
@@ -70,7 +78,11 @@ export function ReportsScreen() {
               />
               <Text style={[styles.resultTitle, { color: resultColor }]}>{monthTotals.status}</Text>
             </View>
-            <Text style={[styles.resultValue, { color: resultColor }]}>
+            <Text
+              style={[styles.resultValue, { color: resultColor }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}>
               {formatCurrency(monthTotals.displayAmount, currency)}
             </Text>
           </View>
@@ -91,7 +103,11 @@ export function ReportsScreen() {
 
           <View style={styles.metricRow}>
             <Text style={styles.metricLabel}>Today&apos;s Net</Text>
-            <Text style={[styles.metricValue, { color: netColor }]}>
+            <Text
+              style={[styles.metricValue, { color: netColor }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}>
               {formatCurrency(todayTotals.net, currency)}
             </Text>
           </View>
@@ -158,6 +174,8 @@ const styles = StyleSheet.create({
   metricValue: {
     ...typography.metricAmount,
     color: colors.textPrimary,
+    flexShrink: 1,
+    textAlign: 'right',
   },
   divider: {
     height: 1,
@@ -167,6 +185,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,
     paddingHorizontal: spacing.md,
@@ -187,5 +206,7 @@ const styles = StyleSheet.create({
     ...typography.heroAmount,
     fontSize: 22,
     lineHeight: 28,
+    flexShrink: 1,
+    textAlign: 'right',
   },
 });

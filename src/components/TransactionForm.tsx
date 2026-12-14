@@ -237,9 +237,9 @@ export function TransactionForm({
                   ? `Calculated total: ${formatCurrency(liveTotal, currency)}`
                   : 'Calculated total: enter amount per unit'
               }>
-              <View>
+              <View style={styles.totalPreviewLeft}>
                 <Text style={styles.totalPreviewLabel}>Calculated Total</Text>
-                <Text style={styles.totalFormulaText}>
+                <Text style={styles.totalFormulaText} numberOfLines={1}>
                   {liveTotal !== null
                     ? `${previewQty} × ${formatAmountNumber(Number(unit.trim()), currency)}`
                     : 'Quantity × Unit amount'}
@@ -249,7 +249,10 @@ export function TransactionForm({
                 style={[
                   styles.totalPreviewValue,
                   { color: isIncome ? colors.income : colors.expense },
-                ]}>
+                ]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.65}>
                 {liveTotal !== null ? formatCurrency(liveTotal, currency) : '—'}
               </Text>
             </View>
@@ -396,6 +399,9 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.md,
   },
+  totalPreviewLeft: {
+    flexShrink: 1,
+  },
   totalPreviewLabel: {
     ...typography.subheading,
     color: colors.textPrimary,
@@ -407,6 +413,7 @@ const styles = StyleSheet.create({
   },
   totalPreviewValue: {
     ...typography.heroAmount,
+    flexShrink: 1,
     textAlign: 'right',
   },
   submitErrorText: {

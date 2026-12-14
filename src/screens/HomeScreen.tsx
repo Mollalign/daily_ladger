@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import React from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AddTransactionBar } from '@/src/components/AddTransactionBar';
 import { DashboardHeader } from '@/src/components/DashboardHeader';
 import { EmptyState } from '@/src/components/EmptyState';
 import { FeedbackBanner } from '@/src/components/FeedbackBanner';
@@ -25,10 +26,17 @@ export function HomeScreen() {
     isRefreshing,
     feedback,
     refresh,
+    refreshIfDateChanged,
     openAddForm,
     requestDelete,
     dismissFeedback,
   } = useLedgerContext();
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshIfDateChanged();
+    }, [refreshIfDateChanged])
+  );
 
   const recentEntries = entries.slice(0, RECENT_PREVIEW_LIMIT);
   const hasMoreEntries = entries.length > RECENT_PREVIEW_LIMIT;
@@ -63,24 +71,10 @@ export function HomeScreen() {
               {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
             </Text>
           </View>
-
-          {entries.length > 0 ? (
-            <Pressable
-              onPress={openAddForm}
-              style={({ pressed }) => [
-                styles.quickAddButton,
-                pressed && styles.quickAddButtonPressed,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Add transaction">
-              <Ionicons name="add" size={16} color={colors.textOnAccent} />
-              <Text style={styles.quickAddText}>Add</Text>
-            </Pressable>
-          ) : null}
         </View>
 
         {entries.length === 0 ? (
-          <EmptyState onAddPress={openAddForm} />
+          <EmptyState compact />
         ) : (
           <View>
             {recentEntries.map((entry) => (
@@ -108,6 +102,8 @@ export function HomeScreen() {
           </View>
         )}
       </ScrollView>
+
+      <AddTransactionBar onPress={openAddForm} />
     </SafeAreaView>
   );
 }
@@ -124,7 +120,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: spacing.xxl,
+    paddingBottom: spacing.xl,
   },
   transactionsHeader: {
     flexDirection: 'row',
@@ -145,24 +141,6 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textSecondary,
     marginTop: 2,
-  },
-  quickAddButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    backgroundColor: colors.primary,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    minHeight: 36,
-  },
-  quickAddButtonPressed: {
-    backgroundColor: colors.primaryPressed,
-  },
-  quickAddText: {
-    ...typography.caption,
-    fontWeight: '700',
-    color: colors.textOnAccent,
   },
   viewAllButton: {
     flexDirection: 'row',
